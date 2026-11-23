@@ -172,8 +172,12 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1">卡號 (背後一維條碼數字)</label>
-                        <input type="text" id="input-number" inputmode="numeric" required placeholder="例如：7100016749202695" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm font-mono focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
+                        <label class="block text-xs font-bold text-gray-500 mb-1">第一條條碼（上方 16 位數字）</label>
+                        <input type="text" id="input-number" inputmode="numeric" autocomplete="off" required placeholder="例如：7100017701312961" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm font-mono focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1">第二條條碼（下方英數字）</label>
+                        <input type="text" id="input-barcode-second" autocomplete="off" required placeholder="例如：0AQFETNK" maxlength="32" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm font-mono uppercase focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">目前剩餘金額 (NT$)</label>
@@ -190,7 +194,7 @@
                                 📷 開啟相機掃描
                             </button>
                         </div>
-                        <p class="text-[11px] text-gray-400">將鏡頭對準卡片背面下方的一維長條碼，保持卡片平整並稍微移動距離。</p>
+                        <p id="scanner-hint" class="text-[11px] text-gray-400">依序掃描卡片上方 16 位數字條碼，再掃描下方英數字條碼；也可以手動輸入。</p>
                         <div id="reader" class="hidden overflow-hidden rounded-2xl border border-emerald-200 bg-black"></div>
                     </div>
                     <button type="submit" id="btn-submit-card" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-600/30 btn-press mt-2 cursor-pointer">
@@ -366,8 +370,17 @@
                 <p id="modal-card-balance" class="text-emerald-700 font-black text-lg mt-0.5"></p>
             </div>
 
-            <div class="bg-white py-4 px-2 rounded-2xl border-2 border-gray-200 flex justify-center items-center overflow-hidden">
-                <svg id="barcode-canvas"></svg>
+            <div class="bg-white py-3 px-2 rounded-2xl border-2 border-gray-200 space-y-3 overflow-hidden">
+                <div class="w-full overflow-hidden">
+                    <p class="text-[10px] font-bold text-gray-400 mb-1">第一條條碼</p>
+                    <svg id="barcode-canvas" class="w-full"></svg>
+                </div>
+                <div class="border-t border-dashed border-gray-200"></div>
+                <div id="barcode-second-wrap" class="w-full overflow-hidden">
+                    <p class="text-[10px] font-bold text-gray-400 mb-1">第二條條碼</p>
+                    <svg id="barcode-canvas-second" class="w-full"></svg>
+                    <p id="barcode-second-missing" class="hidden text-xs text-red-600 font-bold py-2">尚未設定第二條條碼，請先編輯此卡補上資料</p>
+                </div>
             </div>
 
             <div class="bg-amber-50 border border-amber-300 p-3.5 rounded-2xl text-left flex items-start gap-2.5">
@@ -406,8 +419,12 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-500 mb-1">卡號</label>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">第一條條碼（上方）</label>
                     <input type="text" id="edit-number" inputmode="numeric" required class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm font-mono focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">第二條條碼（下方）</label>
+                    <input type="text" id="edit-barcode-second" autocomplete="off" required maxlength="32" placeholder="例如：0AQFETNK" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm font-mono uppercase focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-500 mb-1">目前剩餘金額 (NT$)</label>
@@ -442,6 +459,12 @@
         let currentFilter = 'all';
         let currentSort = 'balance-asc';
         let expiryReminderTimer = null;
+
+        document.addEventListener('input', (event) => {
+            if (event.target && ['input-barcode-second', 'edit-barcode-second'].includes(event.target.id)) {
+                event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            }
+        });
 
         function localDateKey(date = new Date()) {
             const y = date.getFullYear();
@@ -737,7 +760,7 @@
             }
         }
 
-        function showBarcode(cardNumber, cardName, balance) {
+        function showBarcode(cardNumber, cardName, balance, barcodeSecond = '') {
             document.getElementById('modal-card-name').innerText = cardName;
             document.getElementById('modal-card-balance').innerText = `剩餘金額：NT$ ${balance}`;
             const modal = document.getElementById('barcode-modal');
@@ -746,24 +769,28 @@
             if (modal.requestFullscreen && !document.fullscreenElement) {
                 modal.requestFullscreen().catch(() => {});
             }
-
             requestWakeLock();
-
             try {
-                JsBarcode("#barcode-canvas", cardNumber, {
-                    format: "CODE128",
-                    lineColor: "#000000",
-                    background: "#ffffff",
-                    width: 2.8,
-                    height: 120,
-                    displayValue: true,
-                    fontOptions: "bold",
-                    fontSize: 16,
-                    textMargin: 8,
-                    margin: 20
+                JsBarcode('#barcode-canvas', String(cardNumber || ''), {
+                    format: 'CODE128', lineColor: '#000000', background: '#ffffff',
+                    width: 2, height: 66, displayValue: true, fontOptions: 'bold',
+                    fontSize: 13, textMargin: 5, margin: 8
                 });
+                const secondSvg = document.getElementById('barcode-canvas-second');
+                const missingNote = document.getElementById('barcode-second-missing');
+                if (String(barcodeSecond || '').trim()) {
+                    JsBarcode(secondSvg, String(barcodeSecond).trim(), {
+                        format: 'CODE128', lineColor: '#000000', background: '#ffffff',
+                        width: 2.4, height: 66, displayValue: false, margin: 8
+                    });
+                    missingNote.classList.add('hidden');
+                } else {
+                    secondSvg.innerHTML = '';
+                    missingNote.classList.remove('hidden');
+                }
             } catch (e) {
                 console.error('條碼繪製失敗:', e);
+                alert('條碼產生失敗，請確認條碼資料是否正確。');
             }
         }
 
@@ -814,12 +841,25 @@
                         }
                     },
                     (decodedText) => {
-                        // 只接受卡片一維條碼讀出的 10–20 位英數字；不再把亂碼直接寫入欄位
-                        const value = String(decodedText || '').trim();
-                        if (/^\d{10,20}$/.test(value)) {
-                            document.getElementById('input-number').value = value;
-                            if (navigator.vibrate) navigator.vibrate(100);
+                        // 商品卡為兩條獨立 CODE_128：上方 10–20 位數字、下方英數字。
+                        const value = String(decodedText || '').trim().toUpperCase();
+                        const firstInput = document.getElementById('input-number');
+                        const secondInput = document.getElementById('input-barcode-second');
+                        const hint = document.getElementById('scanner-hint');
+                        if (/^\d{10,20}$/.test(value) && !firstInput.value) {
+                            firstInput.value = value;
+                            if (navigator.vibrate) navigator.vibrate(80);
+                        } else if (/^[A-Z0-9]{4,32}$/.test(value) && !/^\d{10,20}$/.test(value) && !secondInput.value) {
+                            secondInput.value = value;
+                            if (navigator.vibrate) navigator.vibrate(80);
+                        }
+                        if (firstInput.value && secondInput.value) {
+                            hint.innerText = '兩條條碼都已讀取，可以關閉相機並儲存卡片。';
                             stopScanner();
+                        } else if (firstInput.value) {
+                            hint.innerText = '第一條已讀取，請將鏡頭移至下方條碼，繼續掃描第二條。';
+                        } else if (secondInput.value) {
+                            hint.innerText = '第二條已讀取，請將鏡頭移至上方 16 位數字條碼，繼續掃描第一條。';
                         }
                     },
                     () => {}
@@ -1210,12 +1250,12 @@
                 cardEl.setAttribute('aria-label', `${card.name}，點擊開啟全螢幕結帳條碼`);
                 cardEl.addEventListener('click', (event) => {
                     if (event.target.closest('button')) return;
-                    showBarcode(card.card_number, card.name, card.balance);
+                    showBarcode(card.card_number, card.name, card.balance, card.barcode_second || '');
                 });
                 cardEl.addEventListener('keydown', (event) => {
                     if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button')) {
                         event.preventDefault();
-                        showBarcode(card.card_number, card.name, card.balance);
+                        showBarcode(card.card_number, card.name, card.balance, card.barcode_second || '');
                     }
                 });
                 cardEl.innerHTML = `
@@ -1227,7 +1267,8 @@
                                     空卡
                                 </button>
                             </div>
-                            <p class="text-xs font-mono text-gray-400 mt-0.5">卡號: ${card.card_number}</p>
+                            <p class="text-xs font-mono text-gray-400 mt-0.5">條碼 1：${card.card_number}</p>
+                            <p class="text-[11px] font-mono text-gray-400 mt-0.5">條碼 2：${card.barcode_second || '尚未設定'}</p>
                             ${card.expiry_date ? `<div class="mt-2">${expiryLabel(card.expiry_date)}</div>` : ''}
                         </div>
                         <div class="text-right">
@@ -1236,13 +1277,13 @@
                         </div>
                     </div>
                     <div class="flex gap-2 pt-3 border-t border-gray-100/80 items-center">
-                        <button type="button" onclick="showBarcode('${card.card_number}', '${card.name}', ${card.balance})" class="flex-[1.6] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2.5 rounded-2xl text-xs font-bold btn-press transition flex items-center justify-center cursor-pointer shadow-sm">
+                        <button type="button" onclick="showBarcode('${card.card_number}', '${card.name}', ${card.balance}, '${card.barcode_second || ''}')" class="flex-[1.6] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2.5 rounded-2xl text-xs font-bold btn-press transition flex items-center justify-center cursor-pointer shadow-sm">
                             顯示條碼
                         </button>
                         <button type="button" onclick="executeDeduct('${card.id}', ${card.balance})" class="flex-[1] bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-2xl text-xs font-bold btn-press transition flex items-center justify-center cursor-pointer">
                             扣款
                         </button>
-                        <button type="button" onclick="openEditModal('${card.id}', '${card.name}', '${card.card_number}', ${card.initial_amount}, ${card.balance}, '${card.expiry_date || ''}')" class="w-10 h-10 bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-emerald-700 rounded-2xl transition flex items-center justify-center text-xs btn-press cursor-pointer shadow-sm" title="修改">
+                        <button type="button" onclick="openEditModal('${card.id}', '${card.name}', '${card.card_number}', '${card.barcode_second || ''}', ${card.initial_amount}, ${card.balance}, '${card.expiry_date || ''}')" class="w-10 h-10 bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-emerald-700 rounded-2xl transition flex items-center justify-center text-xs btn-press cursor-pointer shadow-sm" title="修改">
                             ✏️
                         </button>
                         <button type="button" onclick="moveToTrash('${card.id}', 'delete')" class="w-10 h-10 bg-gray-50 hover:bg-gray-100 text-gray-400 hover:text-red-500 rounded-2xl transition flex items-center justify-center text-xs btn-press cursor-pointer shadow-sm" title="刪除">
@@ -1257,6 +1298,9 @@
         async function saveCard(e) {
             e.preventDefault();
             const card_number = document.getElementById('input-number').value.trim();
+            const barcode_second = document.getElementById('input-barcode-second').value.trim().toUpperCase();
+            if (!/^\d{10,20}$/.test(card_number)) { alert('第一條條碼請輸入 10～20 位數字。'); return; }
+            if (!/^[A-Z0-9]{4,32}$/.test(barcode_second)) { alert('第二條條碼請輸入 4～32 位英數字。'); return; }
 
             const isDuplicate = [...cardsData, ...trashData].some(card => String(card.card_number).trim() === card_number);
             if (isDuplicate) {
@@ -1282,7 +1326,7 @@
                         'Content-Type': 'application/json',
                         'Prefer': 'return=minimal'
                     },
-                    body: JSON.stringify({ name, card_number, initial_amount, balance, expiry_date })
+                    body: JSON.stringify({ name, card_number, barcode_second, initial_amount, balance, expiry_date })
                 });
 
                 if (!response.ok) {
@@ -1307,10 +1351,11 @@
             }
         }
 
-        function openEditModal(id, name, cardNumber, initialAmount, balance, expiryDate = '') {
+        function openEditModal(id, name, cardNumber, barcodeSecond, initialAmount, balance, expiryDate = '') {
             document.getElementById('edit-id').value = id;
             document.getElementById('edit-name').value = name;
             document.getElementById('edit-number').value = cardNumber;
+            document.getElementById('edit-barcode-second').value = barcodeSecond || '';
             document.getElementById('edit-balance').value = balance;
             document.getElementById('edit-expiry-date').value = expiryDate || '';
             document.getElementById('edit-modal').classList.remove('hidden');
@@ -1325,6 +1370,9 @@
             const id = document.getElementById('edit-id').value;
             const name = document.getElementById('edit-name').value;
             const card_number = document.getElementById('edit-number').value.trim();
+            const barcode_second = document.getElementById('edit-barcode-second').value.trim().toUpperCase();
+            if (!/^\d{10,20}$/.test(card_number)) { alert('第一條條碼請輸入 10～20 位數字。'); return; }
+            if (!/^[A-Z0-9]{4,32}$/.test(barcode_second)) { alert('第二條條碼請輸入 4～32 位英數字。'); return; }
             const match = name.match(/\d+/);
             const initial_amount = match ? Number(match[0]) : 35;
             const balance = Number(document.getElementById('edit-balance').value);
@@ -1342,7 +1390,7 @@
                         'Content-Type': 'application/json',
                         'Prefer': 'return=minimal'
                     },
-                    body: JSON.stringify({ name, card_number, initial_amount, balance, expiry_date })
+                    body: JSON.stringify({ name, card_number, barcode_second, initial_amount, balance, expiry_date })
                 });
 
                 if (!response.ok) throw new Error('修改更新失敗');
