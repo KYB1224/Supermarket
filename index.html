@@ -391,6 +391,15 @@
                 </div>
             </div>
 
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="btn-barcode-empty" class="w-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold py-3 rounded-2xl text-sm btn-press cursor-pointer">
+                    空卡・移至暫存區
+                </button>
+                <button type="button" id="btn-barcode-deduct" class="w-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold py-3 rounded-2xl text-sm btn-press cursor-pointer">
+                    扣款
+                </button>
+            </div>
+
             <button type="button" id="btn-close-barcode-bottom" class="w-full bg-gray-900 hover:bg-black text-white font-bold py-3.5 rounded-2xl text-sm btn-press cursor-pointer">
                 結帳完成，關閉條碼
             </button>
@@ -450,6 +459,8 @@
         let html5QrCode = null;
         let scannerIsRunning = false;
         let wakeLock = null;
+        let barcodeCurrentCardId = null;
+        let barcodeCurrentBalance = 0;
         let membershipData = { self: '', wife: '' };
         let currentMembershipSlot = 'self';
         let membershipQr = null;
@@ -530,6 +541,11 @@
 
             document.getElementById('btn-close-barcode').addEventListener('click', closeBarcodeModal);
             document.getElementById('btn-close-barcode-bottom').addEventListener('click', closeBarcodeModal);
+            document.getElementById('btn-barcode-empty').addEventListener('click', emptyCurrentBarcodeCard);
+            document.getElementById('btn-barcode-deduct').addEventListener('click', () => {
+                if (barcodeCurrentCardId == null) { alert('無法辨識目前的商品卡，請關閉後重新開啟。'); return; }
+                executeDeduct(barcodeCurrentCardId, barcodeCurrentBalance, true);
+            });
             document.getElementById('input-name').addEventListener('change', onCardTypeChange);
             document.getElementById('card-form').addEventListener('submit', saveCard);
             document.getElementById('edit-form').addEventListener('submit', updateCard);
@@ -760,9 +776,11 @@
             }
         }
 
-        function showBarcode(cardNumber, cardName, balance, barcodeSecond = '') {
+        function showBarcode(cardNumber, cardName, balance, barcodeSecond = '', cardId = null) {
+            barcodeCurrentCardId = cardId;
+            barcodeCurrentBalance = Number(balance) || 0;
             document.getElementById('modal-card-name').innerText = cardName;
-            document.getElementById('modal-card-balance').innerText = `剩餘金額：NT$ ${balance}`;
+            document.getElementById('modal-card-balance').innerText = `剩餘金額：NT$ ${barcodeCurrentBalance}`;
             const modal = document.getElementById('barcode-modal');
             modal.classList.remove('hidden');
             // Android/桌面瀏覽器支援時嘗試切換真正全螢幕；iOS Safari 以全畫面固定遮罩呈現。
@@ -1250,12 +1268,12 @@
                 cardEl.setAttribute('aria-label', `${card.name}，點擊開啟全螢幕結帳條碼`);
                 cardEl.addEventListener('click', (event) => {
                     if (event.target.closest('button')) return;
-                    showBarcode(card.card_number, card.name, card.balance, card.barcode_second || '');
+                    showBarcode(card.card_number, card.name, card.balance, card.barcode_second || '', card.id);
                 });
                 cardEl.addEventListener('keydown', (event) => {
                     if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button')) {
                         event.preventDefault();
-                        showBarcode(card.card_number, card.name, card.balance, card.barcode_second || '');
+                        showBarcode(card.card_number, card.name, card.balance, card.barcode_second || '', card.id);
                     }
                 });
                 cardEl.innerHTML = `
@@ -1277,7 +1295,7 @@
                         </div>
                     </div>
                     <div class="flex gap-2 pt-3 border-t border-gray-100/80 items-center">
-                        <button type="button" onclick="showBarcode('${card.card_number}', '${card.name}', ${card.balance}, '${card.barcode_second || ''}')" class="flex-[1.6] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2.5 rounded-2xl text-xs font-bold btn-press transition flex items-center justify-center cursor-pointer shadow-sm">
+                        <button type="button" onclick="showBarcode('${card.card_number}', '${card.name}', ${card.balance}, '${card.barcode_second || ''}', '${card.id}')" class="flex-[1.6] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2.5 rounded-2xl text-xs font-bold btn-press transition flex items-center justify-center cursor-pointer shadow-sm">
                             顯示條碼
                         </button>
                         <button type="button" onclick="executeDeduct('${card.id}', ${card.balance})" class="flex-[1] bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-2xl text-xs font-bold btn-press transition flex items-center justify-center cursor-pointer">
@@ -1405,18 +1423,18 @@
             }
         }
 
-        async function executeDeduct(id, currentBalance) {
+        async function executeDeduct(id, currentBalance, fromBarcodeModal = false) {
             const amountStr = prompt('請輸入本次消費扣款金額：');
             if (amountStr === null) return;
             const amount = Number(amountStr);
-            if (isNaN(amount) || amount <= 0) {
+            if (!Number.isFinite(amount) || amount <= 0) {
                 alert('請輸入有效的金額！');
                 return;
             }
 
-            const newBalance = Math.max(0, currentBalance - amount);
+            const newBalance = Math.max(0, Number(currentBalance) - amount);
             try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/seven_cards?id=eq.${id}`, {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/seven_cards?id=eq.${encodeURIComponent(id)}`, {
                     method: 'PATCH',
                     headers: {
                         'apikey': SUPABASE_PUBLISHABLE_KEY,
@@ -1427,15 +1445,40 @@
                 });
 
                 if (!response.ok) throw new Error('扣款更新失敗');
-                fetchCards();
+                if (fromBarcodeModal && String(barcodeCurrentCardId) === String(id)) {
+                    barcodeCurrentBalance = newBalance;
+                    document.getElementById('modal-card-balance').innerText = `剩餘金額：NT$ ${newBalance}`;
+                }
+                await fetchCards();
             } catch (err) {
-                alert(err.message);
+                alert('扣款失敗：' + err.message);
+            }
+        }
+
+        async function emptyCurrentBarcodeCard() {
+            if (barcodeCurrentCardId == null) {
+                alert('無法辨識目前的商品卡，請關閉後重新開啟。');
+                return;
+            }
+            const id = barcodeCurrentCardId;
+            const btn = document.getElementById('btn-barcode-empty');
+            btn.disabled = true;
+            btn.innerText = '移入暫存區中...';
+            try {
+                const moved = await moveToTrash(id, 'empty');
+                if (moved) await closeBarcodeModal();
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '空卡・移至暫存區';
             }
         }
 
         async function moveToTrash(id, source = 'delete') {
             const cardToMove = cardsData.find(c => c.id == id);
-            if (!cardToMove) return;
+            if (!cardToMove) {
+                alert('找不到這張商品卡，請先重新整理卡片列表。');
+                return false;
+            }
             try {
                 const response = await fetch(`${SUPABASE_URL}/rest/v1/seven_cards?id=eq.${encodeURIComponent(id)}`, {
                     method: 'PATCH',
@@ -1448,8 +1491,10 @@
                 });
                 if (!response.ok) throw new Error(await response.text() || '移入暫存區失敗');
                 await fetchCards();
+                return true;
             } catch (err) {
                 alert('移入暫存區失敗：' + err.message);
+                return false;
             }
         }
 
