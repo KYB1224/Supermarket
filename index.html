@@ -370,14 +370,14 @@
                 <p id="modal-card-balance" class="text-emerald-700 font-black text-lg mt-0.5"></p>
             </div>
 
-            <div class="bg-white py-3 px-2 rounded-2xl border-2 border-gray-200 space-y-3 overflow-hidden">
+            <div class="bg-white py-2 px-2 rounded-2xl border-2 border-gray-200 space-y-1.5 overflow-hidden">
                 <div class="w-full overflow-hidden">
-                    <p class="text-[10px] font-bold text-gray-400 mb-1">第一條條碼</p>
+                    <p class="text-[10px] font-bold text-gray-400 mb-0">第一條條碼</p>
                     <svg id="barcode-canvas" class="w-full"></svg>
                 </div>
                 <div class="border-t border-dashed border-gray-200"></div>
                 <div id="barcode-second-wrap" class="w-full overflow-hidden">
-                    <p class="text-[10px] font-bold text-gray-400 mb-1">第二條條碼</p>
+                    <p class="text-[10px] font-bold text-gray-400 mb-0">第二條條碼</p>
                     <svg id="barcode-canvas-second" class="w-full"></svg>
                     <p id="barcode-second-missing" class="hidden text-xs text-red-600 font-bold py-2">尚未設定第二條條碼，請先編輯此卡補上資料</p>
                 </div>
@@ -774,14 +774,14 @@
                 JsBarcode('#barcode-canvas', String(cardNumber || ''), {
                     format: 'CODE128', lineColor: '#000000', background: '#ffffff',
                     width: 2, height: 66, displayValue: true, fontOptions: 'bold',
-                    fontSize: 13, textMargin: 5, margin: 8
+                    fontSize: 13, textMargin: 4, margin: 4
                 });
                 const secondSvg = document.getElementById('barcode-canvas-second');
                 const missingNote = document.getElementById('barcode-second-missing');
                 if (String(barcodeSecond || '').trim()) {
                     JsBarcode(secondSvg, String(barcodeSecond).trim(), {
                         format: 'CODE128', lineColor: '#000000', background: '#ffffff',
-                        width: 2.4, height: 66, displayValue: false, margin: 8
+                        width: 2.4, height: 66, displayValue: false, margin: 4
                     });
                     missingNote.classList.add('hidden');
                 } else {
