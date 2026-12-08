@@ -268,8 +268,19 @@
             <!-- 📈 面額與使用統計區塊 -->
             <div class="bg-white rounded-3xl p-5 shadow-md shadow-gray-200/50 border border-emerald-100/60 space-y-3">
                 <h3 class="font-bold text-base text-gray-800 flex items-center gap-2"><span>📊</span> 累積面額統計分析</h3>
+                <p class="text-xs text-gray-400">可查看全部總覽，或分別查看商品卡與咖啡卡的累積紀錄。</p>
+                <div class="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1">
+                    <button type="button" id="stats-tab-overview" onclick="switchStatsView('overview')" class="stats-tab rounded-lg py-2 text-xs font-black bg-white text-emerald-800 shadow-sm">總覽</button>
+                    <button type="button" id="stats-tab-products" onclick="switchStatsView('products')" class="stats-tab rounded-lg py-2 text-xs font-bold text-gray-500">商品卡</button>
+                    <button type="button" id="stats-tab-coffee" onclick="switchStatsView('coffee')" class="stats-tab rounded-lg py-2 text-xs font-bold text-gray-500">咖啡卡</button>
+                </div>
+                <div id="stats-overview-panel" class="grid grid-cols-2 gap-2">
+                    <div class="rounded-2xl bg-emerald-50 p-3"><p class="text-[11px] text-emerald-700 font-bold">7-ELEVEN 商品卡累積面額</p><p id="stats-overview-products" class="text-xl font-black text-emerald-900 mt-1">NT$ —</p></div>
+                    <div class="rounded-2xl bg-amber-50 p-3"><p class="text-[11px] text-amber-800 font-bold">咖啡商品卡累積面額</p><p id="stats-overview-coffee" class="text-xl font-black text-amber-900 mt-1">NT$ —</p></div>
+                    <div class="col-span-2 rounded-2xl border border-amber-100 p-3"><p class="text-xs font-black text-stone-700 mb-2">咖啡寄杯</p><div class="flex justify-between text-xs"><span class="text-gray-500">累積購買杯數</span><b id="stats-overview-cups-total">— 杯</b></div><div class="flex justify-between text-xs mt-1"><span class="text-gray-500">目前剩餘杯數</span><b id="stats-overview-cups-left" class="text-emerald-700">— 杯</b></div></div>
+                </div>
+                <div id="stats-products-panel" class="hidden">
                 <p class="text-xs text-gray-400">依新增紀錄累計購買張數與面額；刪除商品卡不會影響歷史統計。</p>
-                
                 <div class="overflow-x-auto pt-1">
                     <table class="w-full text-xs text-left">
                         <thead>
@@ -288,6 +299,11 @@
                 <div id="denomination-stats-footer" class="pt-3 border-t border-gray-100 flex justify-between items-center text-xs font-bold text-gray-800 px-1">
                     <span>總共 0 張卡</span>
                     <span class="text-emerald-700 text-sm">累積面額 NT$ 0</span>
+                </div>
+                </div>
+                <div id="stats-coffee-panel" class="hidden space-y-3">
+                    <div class="grid grid-cols-2 gap-2"><div class="rounded-xl bg-amber-50 p-3"><p class="text-[11px] text-amber-800">咖啡商品卡累積張數</p><b id="stats-coffee-card-count" class="text-lg text-amber-900">0 張</b></div><div class="rounded-xl bg-amber-50 p-3"><p class="text-[11px] text-amber-800">咖啡商品卡累積面額</p><b id="stats-coffee-card-total" class="text-lg text-amber-900">NT$ 0</b></div></div>
+                    <div class="rounded-xl border border-amber-100 p-3"><p class="text-xs font-black text-stone-700 mb-2">寄杯／兌換統計</p><div class="flex justify-between text-xs"><span class="text-gray-500">累積購買杯數</span><b id="stats-coffee-cup-total">0 杯</b></div><div class="flex justify-between text-xs mt-1"><span class="text-gray-500">目前剩餘杯數</span><b id="stats-coffee-cup-left" class="text-emerald-700">0 杯</b></div></div>
                 </div>
             </div>
 
@@ -537,8 +553,7 @@
         let walletMode = 'products';
         let coffeeCardsData = [];
         let coffeeCupsData = [];
-        const COFFEE_CARDS_URL = `${SUPABASE_URL}/rest/v1/coffee_wallet_cards`;
-        const COFFEE_CUPS_URL = `${SUPABASE_URL}/rest/v1/coffee_cup_records`;
+        let coffeeCardHistoryData = [];
 
         document.addEventListener('input', (event) => {
             if (event.target && ['input-barcode-second', 'edit-barcode-second'].includes(event.target.id)) {
@@ -621,7 +636,7 @@
             document.getElementById('scanner-btn').addEventListener('click', toggleScanner);
             document.getElementById('coffee-card-form').addEventListener('submit', saveCoffeeCard);
             document.getElementById('coffee-cup-form').addEventListener('submit', saveCoffeeCup);
-            setInterval(() => { if (document.visibilityState === 'visible') fetchCoffeeData(true); }, 20000);
+            setInterval(() => { if (document.visibilityState === 'visible' && sessionStorage.getItem(WALLET_SECURITY_SESSION_KEY)) fetchCoffeeData(true); }, 20000);
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && !document.getElementById('barcode-modal').classList.contains('hidden')) {
                     closeBarcodeModal();
@@ -632,11 +647,10 @@
                 if (wakeLock !== null && document.visibilityState === 'visible') {
                     await requestWakeLock();
                 }
-                if (document.visibilityState === 'visible') fetchCoffeeData(true);
+                if (document.visibilityState === 'visible' && sessionStorage.getItem(WALLET_SECURITY_SESSION_KEY)) fetchCoffeeData(true);
             });
 
             fetchCards();
-            fetchCoffeeData();
             renderTrash();
         });
 
@@ -674,6 +688,7 @@
             try {
                 const result = await walletSecurityRequest({ action: 'verify', pin });
                 sessionStorage.setItem(WALLET_SECURITY_SESSION_KEY, result.session);
+                fetchCoffeeData();
                 document.getElementById('pin-modal').classList.add('hidden');
                 input.value = '';
                 input.blur();
@@ -693,6 +708,7 @@
                         showRecoveryCodeOnce(initialized.recoveryCode);
                         const verified = await walletSecurityRequest({ action: 'verify', pin: initialPin.trim() });
                         sessionStorage.setItem(WALLET_SECURITY_SESSION_KEY, verified.session);
+                        fetchCoffeeData();
                         document.getElementById('pin-modal').classList.add('hidden');
                         input.value = '';
                         input.blur();
@@ -825,6 +841,8 @@
                 stopScanner();
                 updateStats();
                 renderDenominationStats();
+                renderCoffeeStats();
+                switchStatsView(currentStatsView);
                 renderTrash();
             }
         }
@@ -1248,6 +1266,31 @@
             }
         }
 
+        let currentStatsView = 'overview';
+        function switchStatsView(view) {
+            currentStatsView = view;
+            ['overview','products','coffee'].forEach(key => {
+                const panel = document.getElementById(`stats-${key}-panel`);
+                const button = document.getElementById(`stats-tab-${key}`);
+                panel.classList.toggle('hidden', key !== view);
+                button.className = key === view ? 'stats-tab rounded-lg py-2 text-xs font-black bg-white text-emerald-800 shadow-sm' : 'stats-tab rounded-lg py-2 text-xs font-bold text-gray-500';
+            });
+            if (view !== 'products') fetchCoffeeData(true).then(renderCoffeeStats);
+        }
+        function renderCoffeeStats() {
+            const cardTotal = coffeeCardHistoryData.reduce((sum, card) => sum + (Number(card.initial_amount) || 0), 0);
+            const cupTotal = coffeeCupsData.reduce((sum, item) => sum + (Number(item.total_cups) || 0), 0);
+            const cupLeft = coffeeCupsData.reduce((sum, item) => sum + (Number(item.remaining_cups) || 0), 0);
+            const money = n => `NT$ ${n.toLocaleString('zh-TW')}`;
+            const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+            put('stats-overview-products', money(productHistoricalTotal));
+            put('stats-overview-coffee', money(cardTotal));
+            put('stats-overview-cups-total', `${cupTotal} 杯`); put('stats-overview-cups-left', `${cupLeft} 杯`);
+            put('stats-coffee-card-count', `${coffeeCardHistoryData.length} 張`); put('stats-coffee-card-total', money(cardTotal));
+            put('stats-coffee-cup-total', `${cupTotal} 杯`); put('stats-coffee-cup-left', `${cupLeft} 杯`);
+        }
+
+        let productHistoricalTotal = 0;
         async function renderDenominationStats() {
             const tbody = document.getElementById('denomination-stats-list');
             const footer = document.getElementById('denomination-stats-footer');
@@ -1271,6 +1314,7 @@
                     totalCount += 1;
                     grandTotalAmount += amount;
                 });
+                productHistoricalTotal = grandTotalAmount;
                 const sortedKeys = Object.keys(stats).map(Number).sort((a, b) => a - b);
                 if (!sortedKeys.length) {
                     tbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-gray-400">目前還沒有累積紀錄</td></tr>`;
@@ -1639,29 +1683,31 @@
         }
 
         // ===== 咖啡卡雲端管理（獨立資料表，不碰 seven_cards） =====
-        async function coffeeRequest(url, options = {}) {
-            const headers = { 'apikey': SUPABASE_PUBLISHABLE_KEY, ...(options.headers || {}) };
-            const response = await fetch(url, { ...options, headers });
-            if (!response.ok) {
-                const body = await response.text();
-                let message = body;
-                try { const parsed = JSON.parse(body); message = parsed.message || parsed.details || parsed.hint || body; } catch (_) {}
-                throw new Error(`HTTP ${response.status}: ${message || '雲端資料操作失敗'}`);
-            }
-            if (response.status === 204 || options.method === 'DELETE' || options.headers?.Prefer === 'return=minimal') return null;
-            const raw = await response.text();
-            return raw ? JSON.parse(raw) : null;
+        async function coffeeRequest(table, operation, id = null, payload = null) {
+            const session = sessionStorage.getItem(WALLET_SECURITY_SESSION_KEY);
+            if (!session) throw new Error('錢包驗證已過期，請重新輸入 PIN。');
+            const response = await fetch(WALLET_SECURITY_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_PUBLISHABLE_KEY },
+                body: JSON.stringify({ action: 'coffee', session, table, operation, id, payload })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || `咖啡資料操作失敗 (${response.status})`);
+            return data.data ?? null;
         }
 
         async function fetchCoffeeData(silent = false) {
             try {
                 const [cards, cups] = await Promise.all([
-                    coffeeRequest(`${COFFEE_CARDS_URL}?select=*&order=created_at.desc`),
-                    coffeeRequest(`${COFFEE_CUPS_URL}?select=*&order=created_at.desc`)
+                    coffeeRequest('cards', 'list'),
+                    coffeeRequest('cups', 'list'),
+                    coffeeRequest('history', 'list')
                 ]);
                 coffeeCardsData = Array.isArray(cards) ? cards : [];
                 coffeeCupsData = Array.isArray(cups) ? cups : [];
+                coffeeCardHistoryData = Array.isArray(history) ? history : [];
                 renderCoffeeData();
+                renderCoffeeStats();
                 if (!silent && walletMode === 'coffee') {
                     document.getElementById('sync-text').innerText = '咖啡卡已同步';
                     document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-green-300';
@@ -1751,7 +1797,7 @@
             const payload = { name: document.getElementById('coffee-card-name').value.trim(), barcode: document.getElementById('coffee-card-barcode').value.trim(), initial_amount: Number(document.getElementById('coffee-card-initial').value || 0), balance: Number(document.getElementById('coffee-card-balance').value || 0), expiry_date: document.getElementById('coffee-card-expiry').value || null, note: document.getElementById('coffee-card-note').value.trim() || null };
             if (payload.balance < 0 || payload.initial_amount < 0) { alert('金額不可小於 0。'); return; }
             try {
-                await coffeeRequest(id ? `${COFFEE_CARDS_URL}?id=eq.${encodeURIComponent(id)}` : COFFEE_CARDS_URL, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(payload) });
+                await coffeeRequest('cards', id ? 'update' : 'create', id || null, payload);
                 closeCoffeeForm(); await fetchCoffeeData();
             } catch (err) { alert('咖啡商品卡儲存失敗：' + err.message); }
         }
@@ -1763,20 +1809,20 @@
             if (!Number.isInteger(total) || !Number.isInteger(remaining) || total < 1 || remaining < 0 || remaining > total) { alert('請確認杯數：總杯數至少 1 杯，剩餘杯數不可超過總杯數。'); return; }
             const payload = { name: document.getElementById('coffee-cup-name').value.trim(), total_cups: total, remaining_cups: remaining, expiry_date: document.getElementById('coffee-cup-expiry').value || null, note: document.getElementById('coffee-cup-note').value.trim() || null };
             try {
-                await coffeeRequest(id ? `${COFFEE_CUPS_URL}?id=eq.${encodeURIComponent(id)}` : COFFEE_CUPS_URL, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(payload) });
+                await coffeeRequest('cups', id ? 'update' : 'create', id || null, payload);
                 closeCoffeeForm(); await fetchCoffeeData();
             } catch (err) { alert('寄杯紀錄儲存失敗：' + err.message); }
         }
         async function redeemCoffeeCup(id) {
             const item = coffeeCupsData.find(x => String(x.id) === String(id)); if (!item || Number(item.remaining_cups) <= 0) return;
             if (!confirm(`確認兌換「${item.name}」1 杯？\n兌換後剩餘 ${Number(item.remaining_cups) - 1} 杯。`)) return;
-            try { await coffeeRequest(`${COFFEE_CUPS_URL}?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ remaining_cups: Number(item.remaining_cups) - 1 }) }); await fetchCoffeeData(); }
+            try { await coffeeRequest('cups', 'update', id, { remaining_cups: Number(item.remaining_cups) - 1 }); await fetchCoffeeData(); }
             catch (err) { alert('更新兌換杯數失敗：' + err.message); }
         }
         async function deleteCoffeeItem(type, id) {
             if (!confirm('確定刪除這筆咖啡資料？此動作無法復原。')) return;
-            const url = type === 'card' ? COFFEE_CARDS_URL : COFFEE_CUPS_URL;
-            try { await coffeeRequest(`${url}?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }); await fetchCoffeeData(); }
+            const table = type === 'card' ? 'cards' : 'cups';
+            try { await coffeeRequest(table, 'delete', id); await fetchCoffeeData(); }
             catch (err) { alert('刪除失敗：' + err.message); }
         }
         function showCoffeeBarcode(id) {
