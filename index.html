@@ -219,15 +219,6 @@
                         <label class="block text-xs font-bold text-gray-500 mb-1">第二條條碼（下方英數字）</label>
                         <input type="text" id="input-barcode-second" autocomplete="off" required placeholder="例如：0AQFETNK" maxlength="32" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm font-mono uppercase focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1">目前剩餘金額 (NT$)</label>
-                        <input type="number" id="input-balance" required value="50" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1">商品卡到期日（選填）</label>
-                        <input type="date" id="input-expiry-date" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
-                        <p class="text-[11px] text-gray-400 mt-1">系統會在到期前 7、3、1 天提醒。</p>
-                    </div>
                     <div class="pt-1 space-y-2">
                         <div class="flex justify-start">
                             <button type="button" id="scanner-btn" class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-bold px-4 py-3 rounded-2xl btn-press cursor-pointer">
@@ -236,6 +227,15 @@
                         </div>
                         <p id="scanner-hint" class="text-[11px] text-gray-400">依序掃描卡片上方 16 位數字條碼，再掃描下方英數字條碼；也可以手動輸入。</p>
                         <div id="reader" class="hidden overflow-hidden rounded-2xl border border-emerald-200 bg-black"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1">目前剩餘金額 (NT$)</label>
+                        <input type="number" id="input-balance" required value="50" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1">商品卡到期日（選填）</label>
+                        <input type="date" id="input-expiry-date" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
+                        <p class="text-[11px] text-gray-400 mt-1">系統會在到期前 7、3、1 天提醒。</p>
                     </div>
                     <button type="submit" id="btn-submit-card" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-600/30 btn-press mt-2 cursor-pointer">
                         確認儲存卡片
