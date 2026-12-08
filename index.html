@@ -283,9 +283,9 @@
             <div class="bg-white rounded-3xl p-5 shadow-md shadow-gray-200/50 border border-amber-100 space-y-3">
                 <div class="flex justify-between items-center">
                     <h3 class="font-bold text-base text-gray-800 flex items-center gap-2"><span>🥤</span> 飲品提貨卡刪除暫存區</h3>
-                    <span class="text-[10px] text-gray-400">可還原／永久刪除</span>
+                    <button type="button" onclick="clearCoffeeTrash()" class="text-xs text-red-500 font-bold hover:underline cursor-pointer">清空暫存區</button>
                 </div>
-                <p class="text-xs text-gray-400">飲品提貨卡移至暫存區後會保留在這裡，可還原或永久刪除。</p>
+                <p class="text-xs text-gray-400">飲品提貨卡移至暫存區後會保留在這裡，可個別還原；按右上角可永久清空全部暫存卡片。</p>
                 <div id="coffee-trash-list" class="space-y-2.5 pt-1"><p class="text-xs text-gray-400 text-center py-3">目前沒有暫存卡片</p></div>
             </div>
 
@@ -1860,7 +1860,7 @@
             const trashList = document.getElementById('coffee-trash-list');
             if (trashList) {
                 trashList.innerHTML = !trashedCoffeeCards.length ? '<p class="text-xs text-gray-400 text-center py-3">目前沒有暫存的飲品提貨卡</p>' : trashedCoffeeCards.map(card => `
-                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-sm font-bold text-gray-700 truncate">${escapeCoffeeText(card.name || '飲品提貨卡')}</p><p class="text-[10px] text-gray-400">已移至暫存區</p></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="restoreCoffeeCard('${String(card.id).replace(/'/g, '')}')" class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800 px-2.5 py-2 text-xs font-bold">還原</button><button type="button" onclick="permanentlyDeleteCoffeeCard('${String(card.id).replace(/'/g, '')}')" class="rounded-lg bg-red-50 border border-red-100 text-red-600 px-2.5 py-2 text-xs font-bold">永久刪除</button></div></div>`).join('');
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-sm font-bold text-gray-700 truncate">${escapeCoffeeText(card.name || '飲品提貨卡')}</p><p class="text-[10px] text-gray-400">已移至暫存區</p></div><button type="button" onclick="restoreCoffeeCard('${String(card.id).replace(/'/g, '')}')" class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800 px-3 py-2 text-xs font-bold shrink-0">還原</button></div>`).join('');
             }
             if (!coffeeCupsData.length) cupList.innerHTML = '<p class="text-xs text-gray-400 text-center py-5">目前沒有寄杯紀錄，請點選下方「＋」新增</p>';
             else cupList.innerHTML = coffeeCupsData.map(item => `
@@ -2066,7 +2066,7 @@
         async function deleteCoffeeItem(type, id) {
             if (type === 'card') {
                 const item = coffeeCardsData.find(x => String(x.id) === String(id));
-                if (!item || !confirm(`確定將「${item.name}」移至刪除暫存區？之後仍可還原。`)) return;
+                if (!item) return;
                 try { await coffeeRequest('cards', 'update', id, { deleted_at: new Date().toISOString(), trash_source: 'delete' }); await fetchCoffeeData(); }
                 catch (err) { alert('移入暫存區失敗：' + err.message + '\n請確認已執行新增 deleted_at 欄位的 SQL。'); }
                 return;
@@ -2092,7 +2092,6 @@
             if (coffeeBarcodeCurrentCardId == null) return alert('無法辨識目前的飲品提貨卡，請關閉後重新開啟。');
             const item = coffeeCardsData.find(x => String(x.id) === String(coffeeBarcodeCurrentCardId));
             if (!item) return alert('找不到這張飲品提貨卡，請重新整理。');
-            if (!confirm(`確定將「${item.name}」標記為空卡並移至刪除暫存區？\n移入後仍可還原，不會立即永久刪除。`)) return;
             try {
                 await coffeeRequest('cards', 'update', item.id, { deleted_at: new Date().toISOString(), trash_source: 'empty' });
                 closeCoffeeBarcode();
@@ -2103,11 +2102,20 @@
             try { await coffeeRequest('cards', 'update', id, { deleted_at: null, trash_source: null }); await fetchCoffeeData(); }
             catch (err) { alert('還原飲品提貨卡失敗：' + err.message); }
         }
-        async function permanentlyDeleteCoffeeCard(id) {
-            const item = coffeeCardsData.find(x => String(x.id) === String(id));
-            if (!item || !confirm(`確定永久刪除「${item.name}」？此動作無法復原。`)) return;
-            try { await coffeeRequest('cards', 'delete', id); await fetchCoffeeData(); }
-            catch (err) { alert('永久刪除失敗：' + err.message); }
+        async function clearCoffeeTrash() {
+            const trashedCards = coffeeCardsData.filter(card => !!card.deleted_at);
+            if (!trashedCards.length) return;
+            if (!confirm(`確定要永久刪除飲品提貨卡暫存區的 ${trashedCards.length} 張卡片嗎？\n此操作無法復原。`)) return;
+            try {
+                for (const card of trashedCards) {
+                    await coffeeRequest('cards', 'delete', card.id);
+                }
+                await fetchCoffeeData();
+                alert('已永久清空飲品提貨卡暫存區。');
+            } catch (err) {
+                await fetchCoffeeData();
+                alert('清空飲品提貨卡暫存區時發生錯誤：' + err.message + '\n已完成的刪除不會自動復原，請重新整理確認剩餘卡片。');
+            }
         }
 
         async function clearTrash() {
