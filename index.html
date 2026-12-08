@@ -158,20 +158,15 @@
             </div>
             </div><!-- /product-wallet-content -->
 
-            <!-- 飲品提貨卡專區：咖啡／現萃茶共用管理，寄杯紀錄維持獨立 -->
+            <!-- 飲品提貨卡專區：僅管理咖啡與現萃茶提貨卡 -->
             <section id="coffee-wallet-content" class="hidden space-y-3.5">
                 <div class="bg-white rounded-3xl p-4 border border-amber-100 shadow-sm space-y-3">
                     <div class="flex items-center justify-between"><h3 class="font-black text-stone-800">飲品提貨卡列表</h3><span class="text-[10px] text-stone-400">咖啡／現萃茶</span></div>
                     <div class="flex gap-1.5 rounded-xl bg-amber-50 p-1" id="beverage-filter">
-                        <button type="button" onclick="setBeverageFilter('all')" data-beverage-filter="all" class="flex-1 rounded-lg py-2 text-xs font-black bg-white text-amber-900 shadow-sm">全部</button>
                         <button type="button" onclick="setBeverageFilter('coffee')" data-beverage-filter="coffee" class="flex-1 rounded-lg py-2 text-xs font-bold text-stone-500">咖啡</button>
                         <button type="button" onclick="setBeverageFilter('tea')" data-beverage-filter="tea" class="flex-1 rounded-lg py-2 text-xs font-bold text-stone-500">現萃茶</button>
                     </div>
                     <div id="coffee-card-list" class="space-y-2.5"><p class="text-xs text-gray-400 text-center py-5">載入飲品提貨卡中...</p></div>
-                </div>
-                <div class="bg-white rounded-3xl p-4 border border-amber-100 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between"><h3 class="font-black text-stone-800">寄杯／兌換紀錄</h3><span class="text-[10px] text-stone-400">品項／剩餘杯數／期限</span></div>
-                    <div id="coffee-cup-list" class="space-y-2.5"><p class="text-xs text-gray-400 text-center py-5">載入寄杯紀錄中...</p></div>
                 </div>
                 <p class="text-[10px] text-stone-400 text-center px-3">資料儲存在 Supabase，另一支手機開啟後即可讀取；背景每 20 秒檢查一次更新，重新回到頁面時也會同步。</p>
             </section>
@@ -181,7 +176,7 @@
         <div id="page-add" class="hidden space-y-4">
             <div class="bg-white rounded-3xl p-2 shadow-sm border border-emerald-100/60 grid grid-cols-2 gap-2">
                 <button type="button" id="add-mode-product" onclick="switchAddMode('product')" class="rounded-2xl py-3 text-sm font-black bg-emerald-600 text-white shadow-sm">7-ELEVEN 商品卡</button>
-                <button type="button" id="add-mode-coffee" onclick="switchAddMode('coffee')" class="rounded-2xl py-3 text-sm font-black text-gray-500">飲品卡／寄杯</button>
+                <button type="button" id="add-mode-coffee" onclick="switchAddMode('coffee')" class="rounded-2xl py-3 text-sm font-black text-gray-500">飲品提貨卡</button>
             </div>
             <div id="add-product-panel" class="bg-white rounded-3xl p-5 shadow-md shadow-gray-200/50 border border-emerald-100/60 space-y-4">
                 <div class="border-b border-gray-100 pb-3">
@@ -235,10 +230,9 @@
             <div id="add-coffee-panel" class="hidden bg-white rounded-3xl p-5 shadow-md shadow-gray-200/50 border border-amber-100 space-y-4">
                 <div class="border-b border-amber-100 pb-3">
                     <h3 class="font-black text-base text-stone-800">☕ 新增飲品資料</h3>
-                    <p class="text-xs text-stone-400 mt-1">飲品提貨卡支援上下兩條條碼掃描；咖啡與現萃茶可一起管理，寄杯紀錄可設定兌換期限。</p>
+                    <p class="text-xs text-stone-400 mt-1">飲品提貨卡支援上下兩條條碼掃描，可分別管理咖啡與現萃茶。</p>
                 </div>
                 <button type="button" onclick="openCoffeeForm('card')" class="w-full rounded-2xl py-4 bg-amber-50 border border-amber-200 text-amber-900 font-black">＋ 新增飲品提貨卡</button>
-                <button type="button" onclick="openCoffeeForm('cup')" class="w-full rounded-2xl py-4 bg-white border border-amber-200 text-amber-900 font-black">＋ 新增咖啡寄杯／兌換紀錄</button>
                 <p class="text-[11px] text-gray-400 text-center">新增完成後，可在商品卡列表切換至「飲品卡管理」查看與編輯。</p>
             </div>
         </div>
@@ -260,9 +254,8 @@
             <!-- 🥤 飲品提貨卡資產摘要：僅統計移至設定頁，管理列表維持原位置 -->
             <div class="rounded-3xl p-4 bg-gradient-to-br from-[#fffdf8] via-[#fffaf0] to-[#f5ead5] border border-amber-200/70 shadow-sm">
                 <h3 class="text-sm font-black text-stone-800 mb-3">飲品提貨卡資產</h3>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 gap-2">
                     <div class="rounded-2xl bg-white/80 border border-amber-100 p-3"><p class="text-[11px] text-stone-500 font-bold">飲品提貨卡</p><p id="coffee-card-count" class="text-xl font-black text-stone-800 mt-1">0 張</p><p id="coffee-card-count-split" class="text-[10px] text-stone-500 mt-1">咖啡 0 張・現萃茶 0 張</p></div>
-                    <div class="rounded-2xl bg-white/80 border border-amber-100 p-3"><p class="text-[11px] text-stone-500 font-bold">可兌換杯數</p><p id="coffee-cup-count" class="text-xl font-black text-stone-800 mt-1">0 杯</p></div>
                 </div>
             </div>
 
@@ -291,7 +284,7 @@
             <!-- 📈 面額與使用統計區塊 -->
             <div class="bg-white rounded-3xl p-5 shadow-md shadow-gray-200/50 border border-emerald-100/60 space-y-3">
                 <h3 class="font-bold text-base text-gray-800 flex items-center gap-2"><span>📊</span> 累積統計分析</h3>
-                <p class="text-xs text-gray-400">可查看 7-ELEVEN 商品卡累積面額、飲品提貨卡張數及咖啡寄杯杯數。</p>
+                <p class="text-xs text-gray-400">可查看 7-ELEVEN 商品卡累積面額與飲品提貨卡張數。</p>
                 <div class="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1">
                     <button type="button" id="stats-tab-overview" onclick="switchStatsView('overview')" class="stats-tab rounded-lg py-2 text-xs font-black bg-white text-emerald-800 shadow-sm">總覽</button>
                     <button type="button" id="stats-tab-products" onclick="switchStatsView('products')" class="stats-tab rounded-lg py-2 text-xs font-bold text-gray-500">商品卡</button>
@@ -300,7 +293,6 @@
                 <div id="stats-overview-panel" class="grid grid-cols-2 gap-2">
                     <div class="rounded-2xl bg-emerald-50 p-3"><p class="text-[11px] text-emerald-700 font-bold">7-ELEVEN 商品卡累積面額</p><p id="stats-overview-products" class="text-xl font-black text-emerald-900 mt-1">NT$ —</p></div>
                     <div class="rounded-2xl bg-amber-50 p-3"><p class="text-[11px] text-amber-800 font-bold">飲品提貨卡累積張數</p><p id="stats-overview-coffee" class="text-xl font-black text-amber-900 mt-1">— 張</p><p id="stats-overview-coffee-split" class="text-[10px] text-amber-800 mt-1">咖啡 — 張・現萃茶 — 張</p></div>
-                    <div class="col-span-2 rounded-2xl border border-amber-100 p-3"><p class="text-xs font-black text-stone-700 mb-2">咖啡寄杯</p><div class="flex justify-between text-xs"><span class="text-gray-500">累積購買杯數</span><b id="stats-overview-cups-total">— 杯</b></div><div class="flex justify-between text-xs mt-1"><span class="text-gray-500">目前剩餘杯數</span><b id="stats-overview-cups-left" class="text-emerald-700">— 杯</b></div></div>
                 </div>
                 <div id="stats-products-panel" class="hidden">
                 <p class="text-xs text-gray-400">依新增紀錄累計購買張數與面額；刪除商品卡不會影響歷史統計。</p>
@@ -324,10 +316,7 @@
                     <span class="text-emerald-700 text-sm">累積面額 NT$ 0</span>
                 </div>
                 </div>
-                <div id="stats-coffee-panel" class="hidden space-y-3">
-                    <div class="rounded-xl bg-amber-50 p-3"><p class="text-[11px] text-amber-800">飲品提貨卡累積張數</p><b id="stats-coffee-card-count" class="text-lg text-amber-900">0 張</b><p id="stats-coffee-card-split" class="text-xs text-amber-800 mt-1">咖啡 0 張・現萃茶 0 張</p></div>
-                    <div class="rounded-xl border border-amber-100 p-3"><p class="text-xs font-black text-stone-700 mb-2">寄杯／兌換統計</p><div class="flex justify-between text-xs"><span class="text-gray-500">累積購買杯數</span><b id="stats-coffee-cup-total">0 杯</b></div><div class="flex justify-between text-xs mt-1"><span class="text-gray-500">目前剩餘杯數</span><b id="stats-coffee-cup-left" class="text-emerald-700">0 杯</b></div></div>
-                </div>
+                <div id="stats-coffee-panel" class="hidden space-y-3"><div class="rounded-xl bg-amber-50 p-3"><p class="text-[11px] text-amber-800">飲品提貨卡累積張數</p><b id="stats-coffee-card-count" class="text-lg text-amber-900">0 張</b><p id="stats-coffee-card-split" class="text-xs text-amber-800 mt-1">咖啡 0 張・現萃茶 0 張</p></div></div>
             </div>
 
             <!-- 🔐 結帳安全解鎖密碼設定 -->
@@ -401,23 +390,6 @@
                 <div><label class="block text-xs font-bold text-gray-500 mb-1">到期日（選填）</label><input id="coffee-card-expiry" type="date" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
                 <div><label class="block text-xs font-bold text-gray-500 mb-1">備註（選填）</label><input id="coffee-card-note" maxlength="200" placeholder="例如：實體卡、購買來源" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
                 <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-black py-3.5 rounded-2xl">儲存飲品提貨卡</button>
-            </form>
-            <form id="coffee-cup-form" class="hidden space-y-3">
-                <input type="hidden" id="coffee-cup-id">
-                <div class="space-y-2">
-                    <label class="block text-xs font-bold text-gray-600">寄杯品項（選擇組合）</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <select id="coffee-cup-size" onchange="updateCoffeeName('cup')" class="min-w-0 bg-gray-50 border border-gray-200 rounded-xl py-3 px-2 text-sm font-bold"><option value="中杯">中杯</option><option value="大杯">大杯</option></select>
-                        <select id="coffee-cup-drink" onchange="updateCoffeeName('cup')" class="min-w-0 bg-gray-50 border border-gray-200 rounded-xl py-3 px-2 text-sm font-bold"><option value="美式">美式</option><option value="拿鐵">拿鐵</option></select>
-                        <select id="coffee-cup-temp" onchange="updateCoffeeName('cup')" class="min-w-0 bg-gray-50 border border-gray-200 rounded-xl py-3 px-2 text-sm font-bold"><option value="冰">冰</option><option value="熱">熱</option><option value="冰/熱不限">冰/熱不限</option></select>
-                    </div>
-                    <p class="text-xs text-amber-800 bg-amber-50 rounded-xl px-3 py-2">目前選擇：<b id="coffee-cup-name-preview">中杯冰美式</b></p>
-                    <input type="hidden" id="coffee-cup-name" value="中杯冰美式">
-                </div>
-                <div class="grid grid-cols-2 gap-2"><div><label class="block text-xs font-bold text-gray-500 mb-1">總杯數</label><input id="coffee-cup-total" type="number" min="1" value="1" required class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div><div><label class="block text-xs font-bold text-gray-500 mb-1">剩餘杯數</label><input id="coffee-cup-remaining" type="number" min="0" value="1" required class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div></div>
-                <div><label class="block text-xs font-bold text-gray-500 mb-1">兌換期限（選填）</label><input id="coffee-cup-expiry" type="date" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
-                <div><label class="block text-xs font-bold text-gray-500 mb-1">備註（選填）</label><input id="coffee-cup-note" maxlength="200" placeholder="例如：門市、訂單資訊" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
-                <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-black py-3.5 rounded-2xl">儲存寄杯紀錄</button>
             </form>
         </div>
     </div>
@@ -616,7 +588,6 @@
         let expiryReminderTimer = null;
         let walletMode = 'products';
         let coffeeCardsData = [];
-        let coffeeCupsData = [];
         let coffeeScanner = null;
         let coffeeScannerRunning = false;
         let addMode = 'product';
@@ -703,7 +674,6 @@
             document.getElementById('edit-form').addEventListener('submit', updateCard);
             document.getElementById('scanner-btn').addEventListener('click', toggleScanner);
             document.getElementById('coffee-card-form').addEventListener('submit', saveCoffeeCard);
-            document.getElementById('coffee-cup-form').addEventListener('submit', saveCoffeeCup);
             setInterval(() => { if (document.visibilityState === 'visible' && sessionStorage.getItem(WALLET_SECURITY_SESSION_KEY)) fetchCoffeeData(true); }, 20000);
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && !document.getElementById('barcode-modal').classList.contains('hidden')) {
@@ -1381,17 +1351,13 @@
             const cardCount = uniqueCards.length;
             const teaCount = uniqueCards.filter(isTeaPickupCard).length;
             const coffeeCount = cardCount - teaCount;
-            const cupTotal = coffeeCupsData.reduce((sum, item) => sum + (Number(item.total_cups) || 0), 0);
-            const cupLeft = coffeeCupsData.reduce((sum, item) => sum + (Number(item.remaining_cups) || 0), 0);
             const money = n => `NT$ ${Number(n || 0).toLocaleString('zh-TW')}`;
             const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
             put('stats-overview-products', money(productHistoricalTotal));
             put('stats-overview-coffee', `${cardCount} 張`);
             put('stats-overview-coffee-split', `咖啡 ${coffeeCount} 張・現萃茶 ${teaCount} 張`);
-            put('stats-overview-cups-total', `${cupTotal} 杯`); put('stats-overview-cups-left', `${cupLeft} 杯`);
             put('stats-coffee-card-count', `${cardCount} 張`);
             put('stats-coffee-card-split', `咖啡 ${coffeeCount} 張・現萃茶 ${teaCount} 張`);
-            put('stats-coffee-cup-total', `${cupTotal} 杯`); put('stats-coffee-cup-left', `${cupLeft} 杯`);
         }
 
         let productHistoricalTotal = 0;
@@ -1802,17 +1768,14 @@
 
         async function fetchCoffeeData(silent = false) {
             try {
-                const [cards, cups, history] = await Promise.all([
+                const [cards, history] = await Promise.all([
                     coffeeRequest('cards', 'list'),
-                    coffeeRequest('cups', 'list'),
                     coffeeRequest('history', 'list')
                 ]);
                 coffeeCardsData = Array.isArray(cards) ? cards : [];
-                coffeeCupsData = Array.isArray(cups) ? cups : [];
                 coffeeCardHistoryData = Array.isArray(history) ? history : [];
                 renderCoffeeData();
                 renderCoffeeStats();
-                checkCoffeeExpiryReminders();
                 if (!silent && walletMode === 'coffee') {
                     document.getElementById('sync-text').innerText = '飲品卡已同步';
                     document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-green-300';
@@ -1824,7 +1787,6 @@
                     document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-red-300';
                     if (/404|PGRST205|does not exist/i.test(err.message)) {
                         document.getElementById('coffee-card-list').innerHTML = '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">尚未建立咖啡卡資料表。請先執行我附上的 Supabase SQL 設定，再重新整理。</p>';
-                        document.getElementById('coffee-cup-list').innerHTML = '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">尚未建立寄杯紀錄資料表。請先執行我附上的 Supabase SQL 設定，再重新整理。</p>';
                     } else {
                         document.getElementById('coffee-card-list').innerHTML = `<p class="text-xs text-red-500">同步失敗：${escapeCoffeeText(err.message)}</p>`;
                     }
@@ -1838,7 +1800,7 @@
 
         function renderCoffeeData() {
             const activeCoffeeCards = coffeeCardsData.filter(card => !card.deleted_at);
-            const visibleBeverageCards = activeCoffeeCards.filter(card => beverageCardFilter === 'all' || (beverageCardFilter === 'tea' ? isTeaPickupCard(card) : !isTeaPickupCard(card)));
+            const visibleBeverageCards = activeCoffeeCards.filter(card => beverageCardFilter === 'tea' ? isTeaPickupCard(card) : !isTeaPickupCard(card));
             const teaCountActive = activeCoffeeCards.filter(isTeaPickupCard).length;
             const coffeeCountActive = activeCoffeeCards.length - teaCountActive;
             const countLabel = document.getElementById('coffee-card-count');
@@ -1846,10 +1808,7 @@
             const countSplit = document.getElementById('coffee-card-count-split');
             if (countSplit) countSplit.innerText = `咖啡 ${coffeeCountActive} 張・現萃茶 ${teaCountActive} 張`;
             const trashedCoffeeCards = coffeeCardsData.filter(card => !!card.deleted_at);
-            const availableCups = coffeeCupsData.reduce((sum, item) => sum + Number(item.remaining_cups || 0), 0);
-            document.getElementById('coffee-cup-count').innerText = `${availableCups} 杯`;
             const cardList = document.getElementById('coffee-card-list');
-            const cupList = document.getElementById('coffee-cup-list');
             if (!visibleBeverageCards.length) cardList.innerHTML = `<p class="text-xs text-gray-400 text-center py-5">${activeCoffeeCards.length ? '這個分類目前沒有提貨卡' : '目前沒有飲品提貨卡，請點選下方「＋」新增'}</p>`;
             else cardList.innerHTML = visibleBeverageCards.map(card => `
                 <div class="rounded-2xl border ${isTeaPickupCard(card) ? 'border-emerald-100 bg-[#fbfffc]' : 'border-amber-100 bg-[#fffdf9]'} p-3.5 space-y-2">
@@ -1861,41 +1820,6 @@
                 trashList.innerHTML = !trashedCoffeeCards.length ? '<p class="text-xs text-gray-400 text-center py-3">目前沒有暫存的飲品提貨卡</p>' : trashedCoffeeCards.map(card => `
                     <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-sm font-bold text-gray-700 truncate">${escapeCoffeeText(card.name || '飲品提貨卡')}</p><p class="text-[10px] text-gray-400">已移至暫存區</p></div><button type="button" onclick="restoreCoffeeCard('${String(card.id).replace(/'/g, '')}')" class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800 px-3 py-2 text-xs font-bold shrink-0">還原</button></div>`).join('');
             }
-            if (!coffeeCupsData.length) cupList.innerHTML = '<p class="text-xs text-gray-400 text-center py-5">目前沒有寄杯紀錄，請點選下方「＋」新增</p>';
-            else cupList.innerHTML = coffeeCupsData.map(item => `
-                <div class="rounded-2xl border border-amber-100 bg-[#fffdf9] p-3.5 space-y-2">
-                    <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-black text-stone-800 break-words">${escapeCoffeeText(item.name)}</p><div class="mt-1">${coffeeExpiryBadge(item.expiry_date)}${item.note ? '<p class="text-[11px] text-stone-400 mt-1">' + escapeCoffeeText(item.note) + '</p>' : ''}</div></div><span class="text-right shrink-0"><b class="text-amber-800 text-lg">${Number(item.remaining_cups || 0)} / ${Number(item.total_cups || 0)}</b><small class="block text-[10px] text-stone-400">剩餘／總杯數</small></span></div>
-                    <div class="flex gap-2"><button type="button" onclick="redeemCoffeeCup('${String(item.id).replace(/'/g, '')}')" ${Number(item.remaining_cups) <= 0 ? 'disabled' : ''} class="flex-1 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 py-2.5 text-xs font-black disabled:opacity-40">兌換 1 杯</button><button type="button" onclick="editCoffeeCup('${String(item.id).replace(/'/g, '')}')" class="rounded-xl bg-white border border-gray-200 px-3 py-2.5 text-xs font-bold text-gray-600">編輯</button><button type="button" onclick="deleteCoffeeItem('cup','${String(item.id).replace(/'/g, '')}')" class="rounded-xl bg-white border border-red-100 px-3 py-2.5 text-xs font-bold text-red-500">刪除</button></div>
-                </div>`).join('');
-        }
-
-        function coffeeExpiryBadge(expiryDate) {
-            if (!expiryDate) return '<span class="inline-flex items-center rounded-lg bg-gray-100 text-gray-500 px-2.5 py-1 text-xs font-bold">未設定兌換期限</span>';
-            const days = daysUntilExpiry(expiryDate);
-            const date = escapeCoffeeText(String(expiryDate).slice(0, 10));
-            if (days < 0) return `<span class="inline-flex items-center rounded-lg bg-gray-200 text-gray-600 px-2.5 py-1 text-xs font-black">已過期</span><p class="text-xs text-gray-500 mt-1">兌換期限 ${date}</p>`;
-            if (days === 0) return `<span class="inline-flex items-center rounded-lg bg-red-100 text-red-700 px-2.5 py-1 text-xs font-black">今天到期</span><p class="text-xs text-red-700 font-bold mt-1">兌換期限 ${date}</p>`;
-            if (days <= 3) return `<span class="inline-flex items-center rounded-lg bg-red-100 text-red-700 px-2.5 py-1 text-xs font-black">剩 ${days} 天到期</span><p class="text-xs text-red-700 font-bold mt-1">兌換期限 ${date}</p>`;
-            if (days <= 7) return `<span class="inline-flex items-center rounded-lg bg-amber-100 text-amber-800 px-2.5 py-1 text-xs font-black">剩 ${days} 天到期</span><p class="text-xs text-amber-800 font-bold mt-1">兌換期限 ${date}</p>`;
-            return `<span class="inline-flex items-center rounded-lg bg-emerald-50 text-emerald-800 px-2.5 py-1 text-xs font-bold">兌換期限 ${date}</span>`;
-        }
-
-        function checkCoffeeExpiryReminders() {
-            const todayKey = localDateKey();
-            const notified = JSON.parse(localStorage.getItem('seven_wallet_coffee_expiry_notified') || '{}');
-            const due = [];
-            coffeeCupsData.forEach(item => {
-                const days = daysUntilExpiry(item.expiry_date);
-                if ([7, 3, 1, 0].includes(days) && Number(item.remaining_cups || 0) > 0) {
-                    const key = `${item.id}_${days}_${todayKey}`;
-                    if (!notified[key]) {
-                        due.push(days === 0 ? `${item.name}：今天到期，尚餘 ${item.remaining_cups} 杯` : `${item.name}：${days} 天後到期，尚餘 ${item.remaining_cups} 杯（${String(item.expiry_date).slice(0,10)}）`);
-                        notified[key] = true;
-                    }
-                }
-            });
-            localStorage.setItem('seven_wallet_coffee_expiry_notified', JSON.stringify(notified));
-            if (due.length) setTimeout(() => alert('☕ 咖啡寄杯兌換期限提醒\n\n' + due.join('\n')), 900);
         }
 
         async function toggleCoffeeScanner() {
@@ -1935,7 +1859,7 @@
             catch (_) { empty.innerText = '條碼格式無法辨識，請確認內容'; empty.classList.remove('hidden'); }
         }
 
-        let beverageCardFilter = 'all';
+        let beverageCardFilter = 'coffee';
         function isTeaPickupCard(item) { return String(item?.name || '').includes('現萃茶'); }
         function updateCoffeeCardTypeUI() {
             const isTea = document.getElementById('coffee-card-type')?.value === 'tea';
@@ -1952,7 +1876,7 @@
             renderCoffeeData();
         }
         function updateCoffeeName(type) {
-            const prefix = type === 'card' ? 'coffee-card-' : 'coffee-cup-';
+            const prefix = 'coffee-card-';
             const size = document.getElementById(prefix + 'size').value;
             const temp = document.getElementById(prefix + 'temp').value;
             const drink = document.getElementById(prefix + 'drink').value;
@@ -1962,7 +1886,7 @@
             if (type === 'card') updateCoffeeCardTypeUI();
         }
         function setCoffeeNameSelectors(type, name) {
-            const prefix = type === 'card' ? 'coffee-card-' : 'coffee-cup-';
+            const prefix = 'coffee-card-';
             const value = String(name || '中杯美式（冰/熱不限）');
             if (type === 'card' && value.includes('現萃茶')) {
                 document.getElementById('coffee-card-type').value = 'tea';
@@ -1981,20 +1905,15 @@
 
         function openCoffeeForm(type) {
             document.getElementById('coffee-card-form').classList.toggle('hidden', type !== 'card');
-            document.getElementById('coffee-cup-form').classList.toggle('hidden', type !== 'cup');
-            document.getElementById('coffee-form-title').innerText = type === 'card' ? '新增飲品提貨卡' : '新增寄杯／兌換紀錄';
+            document.getElementById('coffee-form-title').innerText = '新增飲品提貨卡';
             stopCoffeeScanner();
             document.getElementById('coffee-card-form').reset();
-            document.getElementById('coffee-cup-form').reset();
             document.getElementById('coffee-card-id').value = '';
-            document.getElementById('coffee-cup-id').value = '';
             document.getElementById('coffee-card-barcode-second').value = '';
             document.getElementById('coffee-card-temp').value = '冰/熱不限';
             document.getElementById('coffee-card-type').value = 'coffee';
             updateCoffeeName('card');
             updateCoffeeCardTypeUI();
-            document.getElementById('coffee-cup-total').value = '1';
-            document.getElementById('coffee-cup-remaining').value = '1';
             document.getElementById('coffee-form-modal').classList.remove('hidden');
         }
         function closeCoffeeForm() { stopCoffeeScanner(); document.getElementById('coffee-form-modal').classList.add('hidden'); }
@@ -2010,18 +1929,6 @@
             document.getElementById('coffee-card-expiry').value = item.expiry_date || '';
             document.getElementById('coffee-card-note').value = item.note || '';
         }
-        function editCoffeeCup(id) {
-            const item = coffeeCupsData.find(x => String(x.id) === String(id)); if (!item) return;
-            openCoffeeForm('cup');
-            document.getElementById('coffee-form-title').innerText = '編輯寄杯／兌換紀錄';
-            document.getElementById('coffee-cup-id').value = item.id;
-            setCoffeeNameSelectors('cup', item.name || '中杯冰美式');
-            document.getElementById('coffee-cup-total').value = item.total_cups ?? 1;
-            document.getElementById('coffee-cup-remaining').value = item.remaining_cups ?? 0;
-            document.getElementById('coffee-cup-expiry').value = item.expiry_date || '';
-            document.getElementById('coffee-cup-note').value = item.note || '';
-        }
-
         async function saveCoffeeCard(event) {
             event.preventDefault();
             const id = document.getElementById('coffee-card-id').value;
@@ -2044,35 +1951,11 @@
                 closeCoffeeForm(); await fetchCoffeeData();
             } catch (err) { alert('飲品提貨卡儲存失敗：' + err.message); }
         }
-        async function saveCoffeeCup(event) {
-            event.preventDefault();
-            const id = document.getElementById('coffee-cup-id').value;
-            const total = Number(document.getElementById('coffee-cup-total').value);
-            const remaining = Number(document.getElementById('coffee-cup-remaining').value);
-            if (!Number.isInteger(total) || !Number.isInteger(remaining) || total < 1 || remaining < 0 || remaining > total) { alert('請確認杯數：總杯數至少 1 杯，剩餘杯數不可超過總杯數。'); return; }
-            const payload = { name: document.getElementById('coffee-cup-name').value.trim(), total_cups: total, remaining_cups: remaining, expiry_date: document.getElementById('coffee-cup-expiry').value || null, note: document.getElementById('coffee-cup-note').value.trim() || null };
-            try {
-                await coffeeRequest('cups', id ? 'update' : 'create', id || null, payload);
-                closeCoffeeForm(); await fetchCoffeeData();
-            } catch (err) { alert('寄杯紀錄儲存失敗：' + err.message); }
-        }
-        async function redeemCoffeeCup(id) {
-            const item = coffeeCupsData.find(x => String(x.id) === String(id)); if (!item || Number(item.remaining_cups) <= 0) return;
-            if (!confirm(`確認兌換「${item.name}」1 杯？\n兌換後剩餘 ${Number(item.remaining_cups) - 1} 杯。`)) return;
-            try { await coffeeRequest('cups', 'update', id, { remaining_cups: Number(item.remaining_cups) - 1 }); await fetchCoffeeData(); }
-            catch (err) { alert('更新兌換杯數失敗：' + err.message); }
-        }
         async function deleteCoffeeItem(type, id) {
-            if (type === 'card') {
-                const item = coffeeCardsData.find(x => String(x.id) === String(id));
-                if (!item) return;
-                try { await coffeeRequest('cards', 'update', id, { deleted_at: new Date().toISOString(), trash_source: 'delete' }); await fetchCoffeeData(); }
-                catch (err) { alert('移入暫存區失敗：' + err.message + '\n請確認已執行新增 deleted_at 欄位的 SQL。'); }
-                return;
-            }
-            if (!confirm('確定刪除這筆寄杯紀錄？此動作無法復原。')) return;
-            try { await coffeeRequest('cups', 'delete', id); await fetchCoffeeData(); }
-            catch (err) { alert('刪除失敗：' + err.message); }
+            const item = coffeeCardsData.find(x => String(x.id) === String(id));
+            if (!item) return;
+            try { await coffeeRequest('cards', 'update', id, { deleted_at: new Date().toISOString(), trash_source: 'delete' }); await fetchCoffeeData(); }
+            catch (err) { alert('移入暫存區失敗：' + err.message + '\n請確認已執行新增 deleted_at 欄位的 SQL。'); }
         }
         function showCoffeeBarcode(id) {
             const item = coffeeCardsData.find(x => String(x.id) === String(id) && !x.deleted_at); if (!item) return;
