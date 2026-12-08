@@ -160,16 +160,6 @@
 
             <!-- 飲品提貨卡專區：咖啡／現萃茶共用管理，寄杯紀錄維持獨立 -->
             <section id="coffee-wallet-content" class="hidden space-y-3.5">
-                <div class="rounded-3xl p-4 bg-gradient-to-br from-[#fffdf8] via-[#fffaf0] to-[#f5ead5] border border-amber-200/70 shadow-sm">
-                    <div class="flex items-start justify-between gap-3">
-                        <div><p class="text-[10px] tracking-[.18em] font-black text-amber-700/70">BEVERAGE WALLET</p><h2 class="text-lg font-black text-stone-800 mt-1">飲品提貨卡管理</h2><p class="text-xs text-stone-500 mt-1">咖啡與現萃茶提貨卡集中管理，寄杯紀錄獨立保存</p></div>
-                        <span class="w-11 h-11 rounded-2xl bg-white/80 border border-amber-200 flex items-center justify-center text-2xl shadow-sm">☕</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 mt-4">
-                        <div class="rounded-2xl bg-white/80 border border-amber-100 p-3"><p class="text-[11px] text-stone-500 font-bold">飲品提貨卡</p><p id="coffee-card-count" class="text-xl font-black text-stone-800 mt-1">0 張</p><p id="coffee-card-count-split" class="text-[10px] text-stone-500 mt-1">咖啡 0 張・現萃茶 0 張</p></div>
-                        <div class="rounded-2xl bg-white/80 border border-amber-100 p-3"><p class="text-[11px] text-stone-500 font-bold">可兌換杯數</p><p id="coffee-cup-count" class="text-xl font-black text-stone-800 mt-1">0 杯</p></div>
-                    </div>
-                </div>
                 <div class="bg-white rounded-3xl p-4 border border-amber-100 shadow-sm space-y-3">
                     <div class="flex items-center justify-between"><h3 class="font-black text-stone-800">飲品提貨卡列表</h3><span class="text-[10px] text-stone-400">咖啡／現萃茶</span></div>
                     <div class="flex gap-1.5 rounded-xl bg-amber-50 p-1" id="beverage-filter">
@@ -258,12 +248,21 @@
             <!-- 📊 總金額與卡數統計面板 -->
             <div class="bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-3xl p-5 shadow-xl shadow-emerald-600/25 flex justify-between items-center border border-emerald-500/30">
                 <div>
-                    <p class="text-xs text-emerald-100 font-medium">總剩餘資產</p>
+                    <p class="text-xs text-emerald-100 font-medium">商品卡金額</p>
                     <h2 id="stats-total-balance" class="text-3xl font-black tracking-tight mt-0.5">NT$ 0</h2>
                 </div>
                 <div class="text-right bg-white/15 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/20 shadow-inner">
                     <p class="text-[11px] text-emerald-100 font-medium">可用卡片</p>
                     <p id="stats-total-count" class="text-lg font-black mt-0.5">0 張</p>
+                </div>
+            </div>
+
+            <!-- 🥤 飲品提貨卡資產摘要：僅統計移至設定頁，管理列表維持原位置 -->
+            <div class="rounded-3xl p-4 bg-gradient-to-br from-[#fffdf8] via-[#fffaf0] to-[#f5ead5] border border-amber-200/70 shadow-sm">
+                <h3 class="text-sm font-black text-stone-800 mb-3">飲品提貨卡資產</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="rounded-2xl bg-white/80 border border-amber-100 p-3"><p class="text-[11px] text-stone-500 font-bold">飲品提貨卡</p><p id="coffee-card-count" class="text-xl font-black text-stone-800 mt-1">0 張</p><p id="coffee-card-count-split" class="text-[10px] text-stone-500 mt-1">咖啡 0 張・現萃茶 0 張</p></div>
+                    <div class="rounded-2xl bg-white/80 border border-amber-100 p-3"><p class="text-[11px] text-stone-500 font-bold">可兌換杯數</p><p id="coffee-cup-count" class="text-xl font-black text-stone-800 mt-1">0 杯</p></div>
                 </div>
             </div>
 
