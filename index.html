@@ -122,6 +122,13 @@
                 </span>
             </button>
 
+            <!-- 商品卡／咖啡卡切換：不增加底部導覽分頁 -->
+            <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-emerald-900/[0.055] border border-emerald-100/70">
+                <button type="button" id="wallet-mode-products" onclick="switchWalletMode('products')" class="wallet-mode-btn rounded-xl py-3 text-sm font-black bg-white text-emerald-800 shadow-sm border border-emerald-100">商品卡</button>
+                <button type="button" id="wallet-mode-coffee" onclick="switchWalletMode('coffee')" class="wallet-mode-btn rounded-xl py-3 text-sm font-black text-gray-500">☕ 咖啡卡</button>
+            </div>
+
+            <div id="product-wallet-content">
             <div class="bg-white/95 backdrop-blur-md p-3.5 rounded-3xl shadow-sm border border-emerald-100/60 space-y-2.5">
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-1 text-xs font-bold" id="filter-chips">
                     <button type="button" onclick="setFilter('all', this)" class="filter-btn px-3.5 py-1.5 rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20 shrink-0 transition cursor-pointer">全部</button>
@@ -149,6 +156,34 @@
                     正在連接資料庫...
                 </div>
             </div>
+            </div><!-- /product-wallet-content -->
+
+            <!-- 咖啡卡專區：商品卡條碼與寄杯紀錄分開管理 -->
+            <section id="coffee-wallet-content" class="hidden space-y-3.5">
+                <div class="rounded-3xl p-4 bg-gradient-to-br from-[#fffdf8] via-[#fffaf0] to-[#f5ead5] border border-amber-200/70 shadow-sm">
+                    <div class="flex items-start justify-between gap-3">
+                        <div><p class="text-[10px] tracking-[.18em] font-black text-amber-700/70">COFFEE WALLET</p><h2 class="text-lg font-black text-stone-800 mt-1">咖啡卡管理</h2><p class="text-xs text-stone-500 mt-1">咖啡商品卡與寄杯兌換紀錄分開保存</p></div>
+                        <span class="w-11 h-11 rounded-2xl bg-white/80 border border-amber-200 flex items-center justify-center text-2xl shadow-sm">☕</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <div class="rounded-2xl bg-white/80 border border-amber-100 p-3"><p class="text-[11px] text-stone-500 font-bold">咖啡商品卡</p><p id="coffee-card-count" class="text-xl font-black text-stone-800 mt-1">0 張</p></div>
+                        <div class="rounded-2xl bg-white/80 border border-amber-100 p-3"><p class="text-[11px] text-stone-500 font-bold">可兌換杯數</p><p id="coffee-cup-count" class="text-xl font-black text-stone-800 mt-1">0 杯</p></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="openCoffeeForm('card')" class="rounded-2xl py-3.5 px-3 bg-white border border-amber-200 text-amber-900 font-black text-sm shadow-sm btn-press">＋ 新增咖啡商品卡</button>
+                    <button type="button" onclick="openCoffeeForm('cup')" class="rounded-2xl py-3.5 px-3 bg-white border border-amber-200 text-amber-900 font-black text-sm shadow-sm btn-press">＋ 新增寄杯紀錄</button>
+                </div>
+                <div class="bg-white rounded-3xl p-4 border border-amber-100 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between"><h3 class="font-black text-stone-800">咖啡商品卡</h3><span class="text-[10px] text-stone-400">條碼／餘額／期限</span></div>
+                    <div id="coffee-card-list" class="space-y-2.5"><p class="text-xs text-gray-400 text-center py-5">載入咖啡商品卡中...</p></div>
+                </div>
+                <div class="bg-white rounded-3xl p-4 border border-amber-100 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between"><h3 class="font-black text-stone-800">寄杯／兌換紀錄</h3><span class="text-[10px] text-stone-400">品項／剩餘杯數／期限</span></div>
+                    <div id="coffee-cup-list" class="space-y-2.5"><p class="text-xs text-gray-400 text-center py-5">載入寄杯紀錄中...</p></div>
+                </div>
+                <p class="text-[10px] text-stone-400 text-center px-3">資料儲存在 Supabase，另一支手機開啟後即可讀取；背景每 20 秒檢查一次更新，重新回到頁面時也會同步。</p>
+            </section>
         </div>
 
         <!-- 分頁 2：新增卡片頁 -->
@@ -162,11 +197,11 @@
                 <form id="card-form" class="space-y-3.5">
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">卡片名稱 (面額)</label>
-                        <select id="input-name" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition cursor-pointer shadow-inner">
+                        <select id="input-name" class="w-full bg-white border-2 border-emerald-300 rounded-2xl py-4 px-4 text-base font-bold text-emerald-900 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 transition cursor-pointer shadow-sm">
                             <option value="20元商品卡">20元商品卡</option>
                             <option value="25元商品卡">25元商品卡</option>
-                            <option value="35元商品卡" selected>35元商品卡</option>
-                            <option value="50元商品卡">50元商品卡</option>
+                            <option value="35元商品卡">35元商品卡</option>
+                            <option value="50元商品卡" selected>50元商品卡</option>
                             <option value="100元商品卡">100元商品卡</option>
                             <option value="200元商品卡">200元商品卡</option>
                         </select>
@@ -181,7 +216,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">目前剩餘金額 (NT$)</label>
-                        <input type="number" id="input-balance" required value="35" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
+                        <input type="number" id="input-balance" required value="50" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-3.5 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition shadow-inner">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 mb-1">商品卡到期日（選填）</label>
@@ -282,6 +317,35 @@
             </div>
         </div>
     </main>
+
+    <!-- 咖啡卡資料編輯視窗 -->
+    <div id="coffee-form-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden z-[75] flex items-end sm:items-center justify-center sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between"><div><p class="text-[10px] tracking-widest font-black text-amber-700">COFFEE WALLET</p><h3 id="coffee-form-title" class="font-black text-lg text-stone-800">新增咖啡商品卡</h3></div><button type="button" onclick="closeCoffeeForm()" class="w-9 h-9 rounded-full bg-gray-100 text-gray-500">✕</button></div>
+            <form id="coffee-card-form" class="hidden space-y-3">
+                <input type="hidden" id="coffee-card-id">
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">卡片名稱</label><input id="coffee-card-name" required maxlength="80" placeholder="例如：CITY CAFE 咖啡卡" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm focus:outline-none focus:border-amber-500"></div>
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">條碼內容（選填）</label><input id="coffee-card-barcode" autocomplete="off" placeholder="輸入卡片條碼數字／英數字" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm font-mono focus:outline-none focus:border-amber-500"></div>
+                <div class="grid grid-cols-2 gap-2"><div><label class="block text-xs font-bold text-gray-500 mb-1">原始面額（NT$）</label><input id="coffee-card-initial" type="number" min="0" value="50" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div><div><label class="block text-xs font-bold text-gray-500 mb-1">目前餘額（NT$）</label><input id="coffee-card-balance" type="number" min="0" value="50" required class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div></div>
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">到期日（選填）</label><input id="coffee-card-expiry" type="date" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">備註（選填）</label><input id="coffee-card-note" maxlength="200" placeholder="例如：實體卡、購買來源" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
+                <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-black py-3.5 rounded-2xl">儲存咖啡商品卡</button>
+            </form>
+            <form id="coffee-cup-form" class="hidden space-y-3">
+                <input type="hidden" id="coffee-cup-id">
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">咖啡品項／名稱</label><input id="coffee-cup-name" required maxlength="80" placeholder="例如：大杯美式、拿鐵" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
+                <div class="grid grid-cols-2 gap-2"><div><label class="block text-xs font-bold text-gray-500 mb-1">總杯數</label><input id="coffee-cup-total" type="number" min="1" value="1" required class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div><div><label class="block text-xs font-bold text-gray-500 mb-1">剩餘杯數</label><input id="coffee-cup-remaining" type="number" min="0" value="1" required class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div></div>
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">兌換期限（選填）</label><input id="coffee-cup-expiry" type="date" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
+                <div><label class="block text-xs font-bold text-gray-500 mb-1">備註（選填）</label><input id="coffee-cup-note" maxlength="200" placeholder="例如：門市、訂單資訊" class="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3.5 px-4 text-sm"></div>
+                <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-black py-3.5 rounded-2xl">儲存寄杯紀錄</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 咖啡卡條碼檢視 -->
+    <div id="coffee-barcode-modal" class="fixed inset-0 bg-black/95 hidden z-[80] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 text-center space-y-4"><button type="button" onclick="closeCoffeeBarcode()" class="float-right w-9 h-9 rounded-full bg-gray-100">✕</button><h3 id="coffee-barcode-title" class="font-black text-xl text-stone-800 pt-2">咖啡商品卡</h3><div class="bg-white border-2 border-gray-200 rounded-2xl p-4 min-h-32 flex items-center justify-center"><svg id="coffee-barcode-svg" class="w-full"></svg><p id="coffee-barcode-empty" class="hidden text-sm text-gray-400">尚未設定條碼</p></div><p class="text-xs text-gray-500">結帳時請將條碼完整置於掃描器前方</p><button type="button" onclick="closeCoffeeBarcode()" class="w-full bg-gray-900 text-white font-bold py-3 rounded-2xl">關閉</button></div>
+    </div>
 
     <!-- 會員條碼全螢幕檢視 -->
     <div id="membership-viewer" class="fixed inset-0 bg-black/95 hidden z-[60] flex flex-col items-center justify-center p-4" ontouchstart="membershipTouchStart(event)" ontouchend="membershipTouchEnd(event)">
@@ -470,6 +534,11 @@
         let currentFilter = 'all';
         let currentSort = 'balance-asc';
         let expiryReminderTimer = null;
+        let walletMode = 'products';
+        let coffeeCardsData = [];
+        let coffeeCupsData = [];
+        const COFFEE_CARDS_URL = `${SUPABASE_URL}/rest/v1/coffee_wallet_cards`;
+        const COFFEE_CUPS_URL = `${SUPABASE_URL}/rest/v1/coffee_cup_records`;
 
         document.addEventListener('input', (event) => {
             if (event.target && ['input-barcode-second', 'edit-barcode-second'].includes(event.target.id)) {
@@ -550,6 +619,9 @@
             document.getElementById('card-form').addEventListener('submit', saveCard);
             document.getElementById('edit-form').addEventListener('submit', updateCard);
             document.getElementById('scanner-btn').addEventListener('click', toggleScanner);
+            document.getElementById('coffee-card-form').addEventListener('submit', saveCoffeeCard);
+            document.getElementById('coffee-cup-form').addEventListener('submit', saveCoffeeCup);
+            setInterval(() => { if (document.visibilityState === 'visible') fetchCoffeeData(true); }, 20000);
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && !document.getElementById('barcode-modal').classList.contains('hidden')) {
                     closeBarcodeModal();
@@ -560,9 +632,11 @@
                 if (wakeLock !== null && document.visibilityState === 'visible') {
                     await requestWakeLock();
                 }
+                if (document.visibilityState === 'visible') fetchCoffeeData(true);
             });
 
             fetchCards();
+            fetchCoffeeData();
             renderTrash();
         });
 
@@ -702,6 +776,17 @@
             renderCards();
         }
 
+        function switchWalletMode(mode) {
+            walletMode = mode;
+            const products = mode === 'products';
+            document.getElementById('product-wallet-content').classList.toggle('hidden', !products);
+            document.getElementById('coffee-wallet-content').classList.toggle('hidden', products);
+            document.getElementById('wallet-mode-products').className = products ? 'wallet-mode-btn rounded-xl py-3 text-sm font-black bg-white text-emerald-800 shadow-sm border border-emerald-100' : 'wallet-mode-btn rounded-xl py-3 text-sm font-black text-gray-500';
+            document.getElementById('wallet-mode-coffee').className = !products ? 'wallet-mode-btn rounded-xl py-3 text-sm font-black bg-white text-amber-900 shadow-sm border border-amber-200' : 'wallet-mode-btn rounded-xl py-3 text-sm font-black text-gray-500';
+            document.getElementById('header-title').innerText = products ? '商品卡列表' : '咖啡卡管理';
+            if (!products) fetchCoffeeData();
+        }
+
         function switchTab(tab) {
             const pageList = document.getElementById('page-list');
             const pageAdd = document.getElementById('page-add');
@@ -726,7 +811,7 @@
             if (tab === 'list') {
                 pageList.classList.remove('hidden');
                 window.scrollTo({ top: 0, behavior: 'instant' });
-                headerTitle.innerText = '商品卡列表';
+                headerTitle.innerText = walletMode === 'coffee' ? '咖啡卡管理' : '商品卡列表';
                 navList.className = activeClass;
                 stopScanner();
             } else if (tab === 'add') {
@@ -974,6 +1059,7 @@
             document.getElementById('sync-text').innerText = '更新中';
             try {
                 await fetchCards();
+                await fetchCoffeeData(true);
                 if (document.getElementById('sync-text').innerText === '已同步') {
                     // 更新完成，不額外跳出視窗，避免打斷結帳操作
                 }
@@ -1332,7 +1418,7 @@
 
             const name = document.getElementById('input-name').value;
             const match = name.match(/\d+/);
-            const initial_amount = match ? Number(match[0]) : 35;
+            const initial_amount = match ? Number(match[0]) : 50;
             const balance = Number(document.getElementById('input-balance').value);
             const expiry_date = document.getElementById('input-expiry-date').value || null;
 
@@ -1392,7 +1478,8 @@
             if (!/^\d{10,20}$/.test(card_number)) { alert('第一條條碼請輸入 10～20 位數字。'); return; }
             if (!/^[A-Z0-9]{4,32}$/.test(barcode_second)) { alert('第二條條碼請輸入 4～32 位英數字。'); return; }
             const match = name.match(/\d+/);
-            const initial_amount = match ? Number(match[0]) : 35;
+            const existingCard = cardsData.find(card => String(card.id) === String(id));
+            const initial_amount = match ? Number(match[0]) : Number(existingCard?.initial_amount || 50);
             const balance = Number(document.getElementById('edit-balance').value);
             const expiry_date = document.getElementById('edit-expiry-date').value || null;
 
@@ -1550,6 +1637,158 @@
                 trashEl.appendChild(item);
             });
         }
+
+        // ===== 咖啡卡雲端管理（獨立資料表，不碰 seven_cards） =====
+        async function coffeeRequest(url, options = {}) {
+            const headers = { 'apikey': SUPABASE_PUBLISHABLE_KEY, ...(options.headers || {}) };
+            const response = await fetch(url, { ...options, headers });
+            if (!response.ok) {
+                const body = await response.text();
+                let message = body;
+                try { const parsed = JSON.parse(body); message = parsed.message || parsed.details || parsed.hint || body; } catch (_) {}
+                throw new Error(`HTTP ${response.status}: ${message || '雲端資料操作失敗'}`);
+            }
+            if (response.status === 204 || options.method === 'DELETE' || options.headers?.Prefer === 'return=minimal') return null;
+            const raw = await response.text();
+            return raw ? JSON.parse(raw) : null;
+        }
+
+        async function fetchCoffeeData(silent = false) {
+            try {
+                const [cards, cups] = await Promise.all([
+                    coffeeRequest(`${COFFEE_CARDS_URL}?select=*&order=created_at.desc`),
+                    coffeeRequest(`${COFFEE_CUPS_URL}?select=*&order=created_at.desc`)
+                ]);
+                coffeeCardsData = Array.isArray(cards) ? cards : [];
+                coffeeCupsData = Array.isArray(cups) ? cups : [];
+                renderCoffeeData();
+                if (!silent && walletMode === 'coffee') {
+                    document.getElementById('sync-text').innerText = '咖啡卡已同步';
+                    document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-green-300';
+                }
+            } catch (err) {
+                console.error('咖啡卡同步失敗：', err);
+                if (!silent && walletMode === 'coffee') {
+                    document.getElementById('sync-text').innerText = '咖啡卡同步失敗';
+                    document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-red-300';
+                    if (/404|PGRST205|does not exist/i.test(err.message)) {
+                        document.getElementById('coffee-card-list').innerHTML = '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">尚未建立咖啡卡資料表。請先執行我附上的 Supabase SQL 設定，再重新整理。</p>';
+                        document.getElementById('coffee-cup-list').innerHTML = '<p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">尚未建立寄杯紀錄資料表。請先執行我附上的 Supabase SQL 設定，再重新整理。</p>';
+                    } else {
+                        document.getElementById('coffee-card-list').innerHTML = `<p class="text-xs text-red-500">同步失敗：${escapeCoffeeText(err.message)}</p>`;
+                    }
+                }
+            }
+        }
+
+        function escapeCoffeeText(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+
+        function renderCoffeeData() {
+            document.getElementById('coffee-card-count').innerText = `${coffeeCardsData.length} 張`;
+            const availableCups = coffeeCupsData.reduce((sum, item) => sum + Number(item.remaining_cups || 0), 0);
+            document.getElementById('coffee-cup-count').innerText = `${availableCups} 杯`;
+            const cardList = document.getElementById('coffee-card-list');
+            const cupList = document.getElementById('coffee-cup-list');
+            if (!coffeeCardsData.length) cardList.innerHTML = '<p class="text-xs text-gray-400 text-center py-5">目前沒有咖啡商品卡，點選上方新增即可</p>';
+            else cardList.innerHTML = coffeeCardsData.map(card => `
+                <div class="rounded-2xl border border-amber-100 bg-[#fffdf9] p-3.5 space-y-2">
+                    <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-black text-stone-800 break-words">${escapeCoffeeText(card.name)}</p><p class="text-[11px] text-stone-400 mt-0.5">${card.barcode ? '已設定條碼' : '未設定條碼'}${card.expiry_date ? ' · 到期 ' + escapeCoffeeText(card.expiry_date) : ''}</p></div><span class="text-right shrink-0"><b class="text-amber-800 text-lg">$${Number(card.balance || 0).toLocaleString('zh-TW')}</b><small class="block text-[10px] text-stone-400">剩餘金額</small></span></div>
+                    <div class="flex gap-2"><button type="button" onclick="showCoffeeBarcode('${String(card.id).replace(/'/g, '')}')" class="flex-1 rounded-xl bg-amber-100 text-amber-900 py-2.5 text-xs font-black">顯示條碼</button><button type="button" onclick="editCoffeeCard('${String(card.id).replace(/'/g, '')}')" class="rounded-xl bg-white border border-gray-200 px-3 py-2.5 text-xs font-bold text-gray-600">編輯</button><button type="button" onclick="deleteCoffeeItem('card','${String(card.id).replace(/'/g, '')}')" class="rounded-xl bg-white border border-red-100 px-3 py-2.5 text-xs font-bold text-red-500">刪除</button></div>
+                </div>`).join('');
+            if (!coffeeCupsData.length) cupList.innerHTML = '<p class="text-xs text-gray-400 text-center py-5">目前沒有寄杯紀錄，點選上方新增即可</p>';
+            else cupList.innerHTML = coffeeCupsData.map(item => `
+                <div class="rounded-2xl border border-amber-100 bg-[#fffdf9] p-3.5 space-y-2">
+                    <div class="flex justify-between gap-2"><div class="min-w-0"><p class="font-black text-stone-800 break-words">${escapeCoffeeText(item.name)}</p><p class="text-[11px] text-stone-400 mt-0.5">${item.expiry_date ? '兌換期限 ' + escapeCoffeeText(item.expiry_date) : '未設定兌換期限'}${item.note ? ' · ' + escapeCoffeeText(item.note) : ''}</p></div><span class="text-right shrink-0"><b class="text-amber-800 text-lg">${Number(item.remaining_cups || 0)} / ${Number(item.total_cups || 0)}</b><small class="block text-[10px] text-stone-400">剩餘／總杯數</small></span></div>
+                    <div class="flex gap-2"><button type="button" onclick="redeemCoffeeCup('${String(item.id).replace(/'/g, '')}')" ${Number(item.remaining_cups) <= 0 ? 'disabled' : ''} class="flex-1 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 py-2.5 text-xs font-black disabled:opacity-40">兌換 1 杯</button><button type="button" onclick="editCoffeeCup('${String(item.id).replace(/'/g, '')}')" class="rounded-xl bg-white border border-gray-200 px-3 py-2.5 text-xs font-bold text-gray-600">編輯</button><button type="button" onclick="deleteCoffeeItem('cup','${String(item.id).replace(/'/g, '')}')" class="rounded-xl bg-white border border-red-100 px-3 py-2.5 text-xs font-bold text-red-500">刪除</button></div>
+                </div>`).join('');
+        }
+
+        function openCoffeeForm(type) {
+            document.getElementById('coffee-card-form').classList.toggle('hidden', type !== 'card');
+            document.getElementById('coffee-cup-form').classList.toggle('hidden', type !== 'cup');
+            document.getElementById('coffee-form-title').innerText = type === 'card' ? '新增咖啡商品卡' : '新增寄杯／兌換紀錄';
+            document.getElementById('coffee-card-form').reset();
+            document.getElementById('coffee-cup-form').reset();
+            document.getElementById('coffee-card-id').value = '';
+            document.getElementById('coffee-cup-id').value = '';
+            document.getElementById('coffee-card-initial').value = '50';
+            document.getElementById('coffee-card-balance').value = '50';
+            document.getElementById('coffee-cup-total').value = '1';
+            document.getElementById('coffee-cup-remaining').value = '1';
+            document.getElementById('coffee-form-modal').classList.remove('hidden');
+        }
+        function closeCoffeeForm() { document.getElementById('coffee-form-modal').classList.add('hidden'); }
+
+        function editCoffeeCard(id) {
+            const item = coffeeCardsData.find(x => String(x.id) === String(id)); if (!item) return;
+            openCoffeeForm('card');
+            document.getElementById('coffee-form-title').innerText = '編輯咖啡商品卡';
+            document.getElementById('coffee-card-id').value = item.id;
+            document.getElementById('coffee-card-name').value = item.name || '';
+            document.getElementById('coffee-card-barcode').value = item.barcode || '';
+            document.getElementById('coffee-card-initial').value = item.initial_amount ?? 0;
+            document.getElementById('coffee-card-balance').value = item.balance ?? 0;
+            document.getElementById('coffee-card-expiry').value = item.expiry_date || '';
+            document.getElementById('coffee-card-note').value = item.note || '';
+        }
+        function editCoffeeCup(id) {
+            const item = coffeeCupsData.find(x => String(x.id) === String(id)); if (!item) return;
+            openCoffeeForm('cup');
+            document.getElementById('coffee-form-title').innerText = '編輯寄杯／兌換紀錄';
+            document.getElementById('coffee-cup-id').value = item.id;
+            document.getElementById('coffee-cup-name').value = item.name || '';
+            document.getElementById('coffee-cup-total').value = item.total_cups ?? 1;
+            document.getElementById('coffee-cup-remaining').value = item.remaining_cups ?? 0;
+            document.getElementById('coffee-cup-expiry').value = item.expiry_date || '';
+            document.getElementById('coffee-cup-note').value = item.note || '';
+        }
+
+        async function saveCoffeeCard(event) {
+            event.preventDefault();
+            const id = document.getElementById('coffee-card-id').value;
+            const payload = { name: document.getElementById('coffee-card-name').value.trim(), barcode: document.getElementById('coffee-card-barcode').value.trim(), initial_amount: Number(document.getElementById('coffee-card-initial').value || 0), balance: Number(document.getElementById('coffee-card-balance').value || 0), expiry_date: document.getElementById('coffee-card-expiry').value || null, note: document.getElementById('coffee-card-note').value.trim() || null };
+            if (payload.balance < 0 || payload.initial_amount < 0) { alert('金額不可小於 0。'); return; }
+            try {
+                await coffeeRequest(id ? `${COFFEE_CARDS_URL}?id=eq.${encodeURIComponent(id)}` : COFFEE_CARDS_URL, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(payload) });
+                closeCoffeeForm(); await fetchCoffeeData();
+            } catch (err) { alert('咖啡商品卡儲存失敗：' + err.message); }
+        }
+        async function saveCoffeeCup(event) {
+            event.preventDefault();
+            const id = document.getElementById('coffee-cup-id').value;
+            const total = Number(document.getElementById('coffee-cup-total').value);
+            const remaining = Number(document.getElementById('coffee-cup-remaining').value);
+            if (!Number.isInteger(total) || !Number.isInteger(remaining) || total < 1 || remaining < 0 || remaining > total) { alert('請確認杯數：總杯數至少 1 杯，剩餘杯數不可超過總杯數。'); return; }
+            const payload = { name: document.getElementById('coffee-cup-name').value.trim(), total_cups: total, remaining_cups: remaining, expiry_date: document.getElementById('coffee-cup-expiry').value || null, note: document.getElementById('coffee-cup-note').value.trim() || null };
+            try {
+                await coffeeRequest(id ? `${COFFEE_CUPS_URL}?id=eq.${encodeURIComponent(id)}` : COFFEE_CUPS_URL, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(payload) });
+                closeCoffeeForm(); await fetchCoffeeData();
+            } catch (err) { alert('寄杯紀錄儲存失敗：' + err.message); }
+        }
+        async function redeemCoffeeCup(id) {
+            const item = coffeeCupsData.find(x => String(x.id) === String(id)); if (!item || Number(item.remaining_cups) <= 0) return;
+            if (!confirm(`確認兌換「${item.name}」1 杯？\n兌換後剩餘 ${Number(item.remaining_cups) - 1} 杯。`)) return;
+            try { await coffeeRequest(`${COFFEE_CUPS_URL}?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ remaining_cups: Number(item.remaining_cups) - 1 }) }); await fetchCoffeeData(); }
+            catch (err) { alert('更新兌換杯數失敗：' + err.message); }
+        }
+        async function deleteCoffeeItem(type, id) {
+            if (!confirm('確定刪除這筆咖啡資料？此動作無法復原。')) return;
+            const url = type === 'card' ? COFFEE_CARDS_URL : COFFEE_CUPS_URL;
+            try { await coffeeRequest(`${url}?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }); await fetchCoffeeData(); }
+            catch (err) { alert('刪除失敗：' + err.message); }
+        }
+        function showCoffeeBarcode(id) {
+            const item = coffeeCardsData.find(x => String(x.id) === String(id)); if (!item) return;
+            document.getElementById('coffee-barcode-title').innerText = item.name || '咖啡商品卡';
+            const svg = document.getElementById('coffee-barcode-svg'); svg.innerHTML = '';
+            const empty = document.getElementById('coffee-barcode-empty');
+            if (item.barcode) { empty.classList.add('hidden'); try { JsBarcode(svg, String(item.barcode), { format: 'CODE128', displayValue: true, fontSize: 15, margin: 8, width: 1.8, height: 80 }); } catch (_) { empty.innerText = '條碼格式無法辨識，請確認內容'; empty.classList.remove('hidden'); } }
+            else { empty.innerText = '尚未設定條碼'; empty.classList.remove('hidden'); }
+            document.getElementById('coffee-barcode-modal').classList.remove('hidden');
+        }
+        function closeCoffeeBarcode() { document.getElementById('coffee-barcode-modal').classList.add('hidden'); }
 
         async function clearTrash() {
             if (!trashData.length) return;
