@@ -975,6 +975,7 @@
             btn.innerText = '關閉相機掃描';
             scannerIsRunning = true;
 
+            let scannedCount = 0;
             try {
                 if (!html5QrCode) {
                     html5QrCode = new Html5Qrcode('reader', {
@@ -1007,14 +1008,22 @@
                         const value = String(decodedText || '').trim().toUpperCase();
                         const firstInput = document.getElementById('input-number');
                         const secondInput = document.getElementById('input-barcode-second');
-                        if (/^\d{10,20}$/.test(value) && !firstInput.value) {
+                        let accepted = false;
+                        if (/^\d{10,20}$/.test(value)) {
+                            // 數字條碼一律更新第一欄；即使已有舊值，也可直接重掃覆蓋。
                             firstInput.value = value;
-                            if (navigator.vibrate) navigator.vibrate(80);
-                        } else if (/^[A-Z0-9]{4,32}$/.test(value) && !/^\d{10,20}$/.test(value) && !secondInput.value) {
+                            accepted = true;
+                        } else if (/^[A-Z0-9]{4,32}$/.test(value)) {
+                            // 英數條碼一律更新第二欄；即使已有舊值，也可直接重掃覆蓋。
                             secondInput.value = value;
-                            if (navigator.vibrate) navigator.vibrate(80);
+                            accepted = true;
                         }
-                        if (firstInput.value && secondInput.value) stopScanner();
+                        if (accepted) {
+                            scannedCount++;
+                            if (navigator.vibrate) navigator.vibrate(80);
+                            // 本次掃描成功讀取兩條後才自動關閉，不受欄位原本是否有值影響。
+                            if (scannedCount >= 2) stopScanner();
+                        }
                     },
                     () => {}
                 );
@@ -1812,6 +1821,7 @@
             const reader = document.getElementById('coffee-reader');
             const btn = document.getElementById('coffee-scanner-btn');
             reader.classList.remove('hidden'); btn.innerText = '關閉相機掃描';
+            let scannedCount = 0;
             try {
                 if (!coffeeScanner) coffeeScanner = new Html5Qrcode('coffee-reader', { formatsToSupport: [Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.ITF], verbose: false });
                 coffeeScannerRunning = true;
@@ -1832,9 +1842,13 @@
                     const second = document.getElementById('coffee-card-barcode-second');
                     const value = String(decoded || '').trim().toUpperCase();
                     if (!value) return;
-                    if (!first.value) { first.value = value; }
-                    else if (!second.value && value !== first.value) { second.value = value; stopCoffeeScanner(); }
+                    // 每次啟動掃描都從第一欄重新依序寫入，直接覆蓋舊值。
+                    if (scannedCount === 0) first.value = value;
+                    else if (scannedCount === 1 && value !== first.value) second.value = value;
+                    else if (scannedCount === 1 && value === first.value) return;
+                    scannedCount++;
                     if (navigator.vibrate) navigator.vibrate(70);
+                    if (scannedCount >= 2) stopCoffeeScanner();
                 }, () => {});
             } catch (err) {
                 console.error('咖啡卡相機啟動失敗', err);
