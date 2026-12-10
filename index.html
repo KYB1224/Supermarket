@@ -989,16 +989,17 @@
                 await html5QrCode.start(
                     { facingMode: 'environment' },
                     {
-                        fps: 15,
+                        // 提高解碼頻率，並使用較輕量的 HD 影像，減少手機即時解碼負擔。
+                        fps: 20,
+                        // 一維條碼需要較寬的辨識範圍；加高掃描窗，降低對準角度的要求。
                         qrbox: (viewfinderWidth, viewfinderHeight) => ({
-                            width: Math.max(260, Math.min(Math.floor(viewfinderWidth * 0.94), 440)),
-                            height: Math.max(110, Math.min(Math.floor(viewfinderHeight * 0.42), 190))
+                            width: Math.max(280, Math.min(Math.floor(viewfinderWidth * 0.97), 520)),
+                            height: Math.max(140, Math.min(Math.floor(viewfinderHeight * 0.62), 260))
                         }),
-                        aspectRatio: 1.777,
                         videoConstraints: {
                             facingMode: { ideal: 'environment' },
-                            width: { ideal: 1920 },
-                            height: { ideal: 1080 }
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
                         }
                     },
                     (decodedText) => {
@@ -1814,7 +1815,19 @@
             try {
                 if (!coffeeScanner) coffeeScanner = new Html5Qrcode('coffee-reader', { formatsToSupport: [Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.ITF], verbose: false });
                 coffeeScannerRunning = true;
-                await coffeeScanner.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w,h) => ({ width: Math.max(240, Math.min(Math.floor(w * .92), 420)), height: Math.max(90, Math.min(Math.floor(h * .38), 170)) }), aspectRatio: 1.777 }, decoded => {
+                await coffeeScanner.start({ facingMode: 'environment' }, {
+                    // 飲品卡同樣採用較高解碼頻率與較寬、較高的條碼掃描窗。
+                    fps: 20,
+                    qrbox: (w, h) => ({
+                        width: Math.max(280, Math.min(Math.floor(w * .97), 520)),
+                        height: Math.max(140, Math.min(Math.floor(h * .62), 260))
+                    }),
+                    videoConstraints: {
+                        facingMode: { ideal: 'environment' },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                }, decoded => {
                     const first = document.getElementById('coffee-card-barcode');
                     const second = document.getElementById('coffee-card-barcode-second');
                     const value = String(decoded || '').trim().toUpperCase();
