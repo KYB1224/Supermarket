@@ -975,7 +975,9 @@
             btn.innerText = '關閉相機掃描';
             scannerIsRunning = true;
 
-            let scannedCount = 0;
+            // 分別記錄本次掃描讀到的條碼值與欄位類型，避免同一條反覆解碼被誤認為兩條。
+            const scannedValues = new Set();
+            const scannedTypes = new Set();
             try {
                 if (!html5QrCode) {
                     html5QrCode = new Html5Qrcode('reader', {
@@ -992,10 +994,11 @@
                     {
                         // 提高解碼頻率，並使用較輕量的 HD 影像，減少手機即時解碼負擔。
                         fps: 20,
-                        // 一維條碼需要較寬的辨識範圍；加高掃描窗，降低對準角度的要求。
+                        // 上下兩條條碼會同時放在畫面內，因此掃描框需涵蓋幾乎整個預覽高度。
+                        // 維持 20 FPS 與 720p，擴大取景範圍，不以降低掃描頻率換取成功率。
                         qrbox: (viewfinderWidth, viewfinderHeight) => ({
                             width: Math.max(280, Math.min(Math.floor(viewfinderWidth * 0.97), 520)),
-                            height: Math.max(140, Math.min(Math.floor(viewfinderHeight * 0.62), 260))
+                            height: Math.max(200, Math.min(Math.floor(viewfinderHeight * 0.92), 360))
                         }),
                         videoConstraints: {
                             facingMode: { ideal: 'environment' },
@@ -1008,21 +1011,24 @@
                         const value = String(decodedText || '').trim().toUpperCase();
                         const firstInput = document.getElementById('input-number');
                         const secondInput = document.getElementById('input-barcode-second');
-                        let accepted = false;
+                        let scanType = '';
                         if (/^\d{10,20}$/.test(value)) {
-                            // 數字條碼一律更新第一欄；即使已有舊值，也可直接重掃覆蓋。
+                            // 上方數字條碼：直接覆蓋第一欄。
                             firstInput.value = value;
-                            accepted = true;
+                            scanType = 'first';
                         } else if (/^[A-Z0-9]{4,32}$/.test(value)) {
-                            // 英數條碼一律更新第二欄；即使已有舊值，也可直接重掃覆蓋。
+                            // 下方英數條碼：直接覆蓋第二欄。
                             secondInput.value = value;
-                            accepted = true;
+                            scanType = 'second';
                         }
-                        if (accepted) {
-                            scannedCount++;
-                            if (navigator.vibrate) navigator.vibrate(80);
-                            // 本次掃描成功讀取兩條後才自動關閉，不受欄位原本是否有值影響。
-                            if (scannedCount >= 2) stopScanner();
+                        if (scanType) {
+                            // 同一條碼可能連續被解碼多次，只記錄一次；另一條仍可在同一畫面繼續辨識。
+                            if (scannedValues.has(value)) return;
+                            scannedValues.add(value);
+                            scannedTypes.add(scanType);
+                            if (navigator.vibrate) navigator.vibrate(50);
+                            // 必須確實讀到「上方數字」及「下方英數」兩種類型，才結束掃描。
+                            if (scannedTypes.has('first') && scannedTypes.has('second')) stopScanner();
                         }
                     },
                     () => {}
