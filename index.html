@@ -1719,6 +1719,16 @@
             }
         }
 
+        function formatTrashDateTime(value) {
+            if (!value) return '時間未記錄';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '時間未記錄';
+            return new Intl.DateTimeFormat('zh-TW', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', hour12: false
+            }).format(date).replace(/\//g, '/');
+        }
+
         function renderTrash() {
             const trashEl = document.getElementById('trash-list');
             if (trashData.length === 0) {
@@ -1742,6 +1752,7 @@
                             <span class="font-bold text-gray-800">${card.name} (剩餘 $${card.balance})</span>
                         </div>
                         <p class="font-mono text-[11px] text-gray-400">卡片編號: ${card.card_number}</p>
+                        <p class="text-[11px] text-gray-500 mt-1">移入時間：${formatTrashDateTime(card.deleted_at)}</p>
                     </div>
                     <button type="button" onclick="restoreCard(${index})" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-3 py-1.5 rounded-xl btn-press cursor-pointer transition">
                         還原
@@ -1818,7 +1829,7 @@
             const trashList = document.getElementById('coffee-trash-list');
             if (trashList) {
                 trashList.innerHTML = !trashedCoffeeCards.length ? '<p class="text-xs text-gray-400 text-center py-3">目前沒有暫存的飲品提貨卡</p>' : trashedCoffeeCards.map(card => `
-                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-sm font-bold text-gray-700 truncate">${escapeCoffeeText(card.name || '飲品提貨卡')}</p><p class="text-[11px] font-mono text-gray-400 mt-1">條碼 1：${card.barcode ? escapeCoffeeText(card.barcode) : '尚未設定'}</p><p class="text-[10px] text-gray-400 mt-0.5">已移至暫存區</p></div><button type="button" onclick="restoreCoffeeCard('${String(card.id).replace(/'/g, '')}')" class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800 px-3 py-2 text-xs font-bold shrink-0">還原</button></div>`).join('');
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-sm font-bold text-gray-700 truncate">${escapeCoffeeText(card.name || '飲品提貨卡')}</p><p class="text-[11px] font-mono text-gray-400 mt-1">條碼 1：${card.barcode ? escapeCoffeeText(card.barcode) : '尚未設定'}</p><p class="text-[11px] text-gray-500 mt-1">移入時間：${formatTrashDateTime(card.deleted_at)}</p></div><button type="button" onclick="restoreCoffeeCard('${String(card.id).replace(/'/g, '')}')" class="rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800 px-3 py-2 text-xs font-bold shrink-0">還原</button></div>`).join('');
             }
         }
 
